@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore Arquivix.Nfse.sln
+
+      - name: Format
+        run: dotnet format Arquivix.Nfse.sln --no-restore --verify-no-changes
+
+      - name: Build
+        run: dotnet build Arquivix.Nfse.sln --no-restore --configuration Release -warnaserror
+
+      - name: Test
+        run: dotnet test Arquivix.Nfse.sln --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+
+      - name: Pack
+        run: dotnet pack src/Arquivix.Nfse/Arquivix.Nfse.csproj --no-build --configuration Release --output artifacts
+
+      - name: Contract test (live instance, optional)
+        env:
+          ARQUIVIX_API_KEY: ${{ secrets.ARQUIVIX_API_KEY }}
+          ARQUIVIX_BASE_URL: ${{ secrets.ARQUIVIX_BASE_URL }}
+        run: dotnet test Arquivix.Nfse.sln --no-build --configuration Release --filter FullyQualifiedName~Contract
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts/*.nupkg

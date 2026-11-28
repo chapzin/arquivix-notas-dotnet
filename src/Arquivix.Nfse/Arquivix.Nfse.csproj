@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591: XML docs are present on public API surface (types, methods, properties);
+         generated record scaffolding (positional parameters) is exempted. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Arquivix.Nfse</PackageId>
+    <Version>0.3.0</Version>
+    <Authors>Arquivix</Authors>
+    <Company>Arquivix</Company>
+    <Product>Arquivix NFS-e SDK</Product>
+    <Description>.NET SDK for the Arquivix NFS-e API: issue Brazilian service invoices, calculate taxes, verify webhooks. Result-style errors, cursor pagination.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://notas.arquivix.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/chapzin/arquivix-notas-dotnet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>arquivix;nfse;nfs-e;brazil;invoice;fiscal;e-invoice</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>0.3.0: API contract 0.3.0 (94 operations). Breaking: new plan slugs, credits without overage, Invoices.CreateAsync returns InvoiceCreateResult (invoice or schedule), webhook test result. Added: customers, CNPJ lookup, service favorites, accountant package, schedules, imports, integrations, substitute, review, overview, DPS sequence, fiscal and service tax profiles, fiscal portal status.</PackageReleaseNotes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
