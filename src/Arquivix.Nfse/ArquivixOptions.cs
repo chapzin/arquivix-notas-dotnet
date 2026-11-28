@@ -13,7 +13,7 @@ public sealed class ArquivixOptions
 
     /// <summary>
     /// API base URL. Falls back to <c>ARQUIVIX_BASE_URL</c>, then to the public
-    /// <c>https://api.notas.arquivix.com</c>. Point this at your self-hosted install.
+    /// <c>https://api-notas.arquivix.com</c>. Point this at your self-hosted install.
     /// </summary>
     public string? BaseUrl { get; set; }
 

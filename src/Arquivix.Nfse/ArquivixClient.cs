@@ -97,7 +97,7 @@ public sealed class ArquivixClient : IDisposable
     /// unset options; throws <see cref="ArgumentException"/> when misconfigured (missing key,
     /// invalid base URL, or plain http:// to a public host without <see cref="ArquivixOptions.AllowInsecureHttp"/>).
     /// </summary>
-    /// <param name="options">Client options; defaults to environment variables + <c>https://api.notas.arquivix.com</c>.</param>
+    /// <param name="options">Client options; defaults to environment variables + <c>https://api-notas.arquivix.com</c>.</param>
     /// <exception cref="ArgumentException">The configuration is invalid.</exception>
     public ArquivixClient(ArquivixOptions? options = null)
     {

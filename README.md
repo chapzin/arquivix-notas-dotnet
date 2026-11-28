@@ -26,7 +26,7 @@ using Arquivix Notas.Nfse;
 using var client = new ArquivixClient(new ArquivixOptions
 {
     ApiKey = "arquivix_test_...",            // or set ARQUIVIX_API_KEY
-    // BaseUrl = "https://api.notas.arquivix.com", // default; also read from ARQUIVIX_BASE_URL
+    // BaseUrl = "https://api-notas.arquivix.com", // default; also read from ARQUIVIX_BASE_URL
 });
 
 var page = await client.Companies.ListAsync(limit: 10);
@@ -284,7 +284,7 @@ Changing plans and the billing portal exist only in the dashboard, so they are n
 | Option | Environment | Default |
 | --- | --- | --- |
 | `ApiKey` | `ARQUIVIX_API_KEY` | required |
-| `BaseUrl` | `ARQUIVIX_BASE_URL` | `https://api.notas.arquivix.com` |
+| `BaseUrl` | `ARQUIVIX_BASE_URL` | `https://api-notas.arquivix.com` |
 | `Prefix` | none | `v1` |
 | `Timeout` | none | 30 seconds |
 | `AllowInsecureHttp` | none | `false` (`http://` only for loopback and private hosts) |

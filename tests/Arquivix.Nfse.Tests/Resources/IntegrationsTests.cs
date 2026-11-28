@@ -3,7 +3,7 @@ namespace Arquivix.Nfse.Tests.Resources;
 public class IntegrationsTests
 {
     private const string Connection =
-        """{"id":"con_1","provider":"hotmart","companyId":"cmp_1","environment":"test","state":"draft","externalAccountId":null,"activeFrom":null,"webhookUrl":"https://api.notas.arquivix.com/v1/integrations/inbound/hotmart/abc","createdAt":"2026-11-24T00:00:00.000Z"}""";
+        """{"id":"con_1","provider":"hotmart","companyId":"cmp_1","environment":"test","state":"draft","externalAccountId":null,"activeFrom":null,"webhookUrl":"https://api-notas.arquivix.com/v1/integrations/inbound/hotmart/abc","createdAt":"2026-11-24T00:00:00.000Z"}""";
 
     [Fact]
     public async Task Providers_list_parses_credential_fields()

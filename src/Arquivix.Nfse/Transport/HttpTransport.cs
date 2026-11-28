@@ -16,7 +16,7 @@ namespace Arquivix.Nfse.Transport;
 /// </summary>
 internal sealed partial class HttpTransport : IDisposable
 {
-    internal const string DefaultBaseUrl = "https://api.notas.arquivix.com";
+    internal const string DefaultBaseUrl = "https://api-notas.arquivix.com";
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
 
     private readonly HttpClient _http;
