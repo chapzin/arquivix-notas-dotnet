@@ -235,13 +235,15 @@ public sealed class InvoicesResource
 
     /// <summary>
     /// Counts and recent invoices for the dashboard (<c>GET /v1/invoices/overview</c>);
-    /// <paramref name="period"/> is <c>7d</c> (default) or <c>30d</c>.
+    /// <paramref name="period"/> is <c>7d</c> (default) or <c>30d</c>; <paramref name="source"/> is <c>all</c>
+    /// (default), <c>arquivix</c> or <c>external</c> (imported NFS-e). The short NF-e and imported lines of
+    /// <see cref="InvoiceOverview.RecentInvoices"/> fill only some fields of <see cref="Invoice"/>.
     /// </summary>
-    public Task<Result<InvoiceOverview>> OverviewAsync(string? period = null, CancellationToken ct = default)
+    public Task<Result<InvoiceOverview>> OverviewAsync(string? period = null, string? source = null, CancellationToken ct = default)
         => _http.RequestAsync<InvoiceOverview>(
             HttpMethod.Get,
             "/invoices/overview",
-            query: HttpTransport.Query(("period", period)),
+            query: HttpTransport.Query(("period", period), ("source", source)),
             ct: ct);
 
     /// <summary>

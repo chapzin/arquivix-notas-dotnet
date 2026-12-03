@@ -114,6 +114,14 @@ public class OpenApiCoverageTests
         ["companies_deletePixKey"] = ("Companies.DeletePixKeyAsync", "DELETE /companies/{id}/pix-key"),
         ["emailPreferences_get"] = ("EmailPreferences.GetAsync", "GET /email-preferences"),
         ["emailPreferences_update"] = ("EmailPreferences.UpdateAsync", "PUT /email-preferences"),
+        ["companies_getPaymentReminder"] = ("Companies.GetPaymentReminderAsync", "GET /companies/{id}/payment-reminder"),
+        ["companies_setPaymentReminder"] = ("Companies.SetPaymentReminderAsync", "PUT /companies/{id}/payment-reminder"),
+        ["devices_register"] = ("Devices.RegisterAsync", "POST /devices"),
+        ["devices_delete"] = ("Devices.DeleteAsync", "DELETE /devices/{id}"),
+        ["notificationPreferences_get"] = ("NotificationPreferences.GetAsync", "GET /notification-preferences"),
+        ["notificationPreferences_update"] = ("NotificationPreferences.UpdateAsync", "PUT /notification-preferences"),
+        ["externalInvoices_list"] = ("ExternalInvoices.ListAsync", "GET /external-invoices"),
+        ["externalInvoices_get"] = ("ExternalInvoices.GetAsync", "GET /external-invoices/{id}"),
         ["invoices_getPix"] = ("Invoices.PixAsync", "GET /invoices/{id}/pix"),
         ["invoices_markPaid"] = ("Invoices.MarkPaidAsync", "POST /invoices/{id}/paid"),
         ["invoices_unmarkPaid"] = ("Invoices.UnmarkPaidAsync", "DELETE /invoices/{id}/paid"),
@@ -177,10 +185,10 @@ public class OpenApiCoverageTests
     }
 
     [Fact]
-    public void The_vendored_contract_is_0_4_0()
+    public void The_vendored_contract_is_0_6_0()
     {
         LoadSpec(out var version);
-        Assert.Equal("0.5.0", version);
+        Assert.Equal("0.6.0", version);
     }
 
     [Fact]
@@ -190,7 +198,7 @@ public class OpenApiCoverageTests
 
         Assert.Empty(spec.Keys.Except(Implemented.Keys).OrderBy(x => x));
         Assert.Empty(Implemented.Keys.Except(spec.Keys).OrderBy(x => x));
-        Assert.Equal(138, spec.Count);
+        Assert.Equal(146, spec.Count);
     }
 
     [Fact]

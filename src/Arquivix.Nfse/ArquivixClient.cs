@@ -22,7 +22,7 @@ namespace Arquivix.Nfse;
 public sealed class ArquivixClient : IDisposable
 {
     /// <summary>The SDK version, the same as the package version.</summary>
-    public const string Version = "0.5.0";
+    public const string Version = "0.6.0";
 
     private readonly HttpTransport _transport;
 
@@ -75,6 +75,15 @@ public sealed class ArquivixClient : IDisposable
     public ServiceCodesResource ServiceCodes { get; }
 
     public EmailPreferencesResource EmailPreferences { get; }
+
+    /// <summary>Push devices of the signed-in person (needs a person's session, not an API key).</summary>
+    public DevicesResource Devices { get; }
+
+    /// <summary>Push preferences of the signed-in person (needs a person's session, not an API key).</summary>
+    public NotificationPreferencesResource NotificationPreferences { get; }
+
+    /// <summary>NFS-e imported read only from the national portal.</summary>
+    public ExternalInvoicesResource ExternalInvoices { get; }
 
     /// <summary>The fiscal profile history of a company: list, upsert, approve.</summary>
     public FiscalProfilesResource FiscalProfiles { get; }
@@ -141,6 +150,9 @@ public sealed class ArquivixClient : IDisposable
         Cte = new CteResource(_transport);
         ServiceCodes = new ServiceCodesResource(_transport);
         EmailPreferences = new EmailPreferencesResource(_transport);
+        Devices = new DevicesResource(_transport);
+        NotificationPreferences = new NotificationPreferencesResource(_transport);
+        ExternalInvoices = new ExternalInvoicesResource(_transport);
         FiscalProfiles = new FiscalProfilesResource(_transport);
         ServiceTaxProfiles = new ServiceTaxProfilesResource(_transport);
         FiscalPortal = new FiscalPortalResource(_transport);

@@ -69,8 +69,24 @@ public sealed class CompaniesResource
     public Task<Result<JsonElement>> DeletePixKeyAsync(string id, CancellationToken ct = default)
         => _http.RequestAsync<JsonElement>(HttpMethod.Delete, $"/companies/{Uri.EscapeDataString(id)}/pix-key", ct: ct);
 
-    public Task<Result<RevenueSummary>> RevenueSummaryAsync(string id, int? year = null, CancellationToken ct = default)
-        => _http.RequestAsync<RevenueSummary>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(id)}/revenue-summary", query: HttpTransport.Query(("year", year)), ct: ct);
+    /// <summary>
+    /// Year revenue against the MEI or Simples limit. <paramref name="origem"/> <c>todas</c> (default),
+    /// <c>arquivix</c> or <c>externa</c> filters the months; the limit always counts every origin.
+    /// </summary>
+    public Task<Result<RevenueSummary>> RevenueSummaryAsync(string id, int? year = null, string? origem = null, CancellationToken ct = default)
+        => _http.RequestAsync<RevenueSummary>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(id)}/revenue-summary", query: HttpTransport.Query(("year", year), ("origem", origem)), ct: ct);
+
+    /// <summary>Payment reminder of the company (<c>GET /v1/companies/{id}/payment-reminder</c>).</summary>
+    public Task<Result<PaymentReminder>> GetPaymentReminderAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<PaymentReminder>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(id)}/payment-reminder", ct: ct);
+
+    /// <summary>
+    /// Turns the payment reminder on or off and sets its options (<c>PUT /v1/companies/{id}/payment-reminder</c>).
+    /// Invalid values answer <c>422</c> <see cref="PaymentReminderErrorCodes.DaysInvalid"/> or
+    /// <see cref="PaymentReminderErrorCodes.ReplyToInvalid"/>.
+    /// </summary>
+    public Task<Result<PaymentReminder>> SetPaymentReminderAsync(string id, SetPaymentReminderParams parameters, CancellationToken ct = default)
+        => _http.RequestAsync<PaymentReminder>(HttpMethod.Put, $"/companies/{Uri.EscapeDataString(id)}/payment-reminder", body: parameters.ToJson(), ct: ct);
 
     /// <summary>NF-e and NFC-e settings; <paramref name="check"/> <c>sefaz</c> asks the SEFAZ again.</summary>
     public Task<Result<JsonElement>> GetNfeSettingsAsync(string id, string? check = null, CancellationToken ct = default)

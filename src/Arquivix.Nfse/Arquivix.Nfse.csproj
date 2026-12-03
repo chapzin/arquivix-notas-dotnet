@@ -15,7 +15,7 @@
 
   <PropertyGroup>
     <PackageId>Arquivix.Nfse</PackageId>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
     <Authors>Arquivix</Authors>
     <Company>Arquivix</Company>
     <Product>Arquivix NFS-e SDK</Product>
@@ -26,7 +26,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>arquivix;nfse;nfs-e;brazil;invoice;fiscal;e-invoice</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>0.5.0: Pix (company key, static Pix of a note, paid marked by hand; no automatic reconciliation), EmailPreferences, ServiceCodes.SuggestAsync in the contract (138 operations), viewedAt/paidAt/explainedError on Invoice, nfse.invoice.viewed webhook event (51).</PackageReleaseNotes>
+    <PackageReleaseNotes>0.6.0: payment reminder of a company, push devices and notification preferences (person session only), NFS-e imported read only from the national portal (ExternalInvoices), overview source and revenue summary origem; contract 0.6.0 (146 operations).</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

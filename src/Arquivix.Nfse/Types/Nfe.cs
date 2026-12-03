@@ -34,6 +34,12 @@ public sealed record RevenueSummary
     /// <summary>MEI only: the previous year went above its own limit, so the company may no longer be MEI this year, in Portuguese.</summary>
     [JsonPropertyName("aviso_ano_anterior")] public string? AvisoAnoAnterior { get; init; }
 
+    /// <summary><c>todas</c>, <c>arquivix</c> or <c>externa</c>: the origin the months were filtered by.</summary>
+    [JsonPropertyName("origem")] public string? Origem { get; init; }
+
+    /// <summary>Year total per origin (notes issued here and NFS-e imported from the national portal).</summary>
+    [JsonPropertyName("faturado_por_origem")] public RevenueByOrigin? FaturadoPorOrigem { get; init; }
+
     [JsonPropertyName("top_clientes")] public IReadOnlyList<RevenueTopCustomer> TopClientes { get; init; } = Array.Empty<RevenueTopCustomer>();
     [JsonPropertyName("top_servicos")] public IReadOnlyList<RevenueTopService> TopServicos { get; init; } = Array.Empty<RevenueTopService>();
 }

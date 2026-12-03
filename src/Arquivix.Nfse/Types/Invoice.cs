@@ -528,7 +528,47 @@ public sealed record InvoiceOverview
     public string From { get; init; } = string.Empty;
     public string To { get; init; } = string.Empty;
     public string Timezone { get; init; } = string.Empty;
-    public IReadOnlyList<Invoice> RecentInvoices { get; init; } = Array.Empty<Invoice>();
+
+    /// <summary><c>all</c>, <c>arquivix</c> or <c>external</c>: which notes were counted.</summary>
+    public string? Source { get; init; }
+
+    public IReadOnlyList<OverviewRecentInvoice> RecentInvoices { get; init; } = Array.Empty<OverviewRecentInvoice>();
+}
+
+/// <summary>
+/// A line of <see cref="InvoiceOverview.RecentInvoices"/>: a full NFS-e issued here, a short NF-e/NFC-e line
+/// (<see cref="Type"/> <c>nfe</c>/<c>nfce</c>) or a short imported NFS-e line (<see cref="Source"/> <c>external</c>).
+/// Fields outside the common ones stay in <see cref="Extra"/>.
+/// </summary>
+public sealed record OverviewRecentInvoice
+{
+    public string Id { get; init; } = string.Empty;
+
+    /// <summary><c>nfse</c>, <c>nfe</c> or <c>nfce</c>; absent on older NFS-e lines.</summary>
+    public string? Type { get; init; }
+
+    /// <summary><c>external</c> on an imported NFS-e.</summary>
+    public string? Source { get; init; }
+    public bool? ReadOnly { get; init; }
+    public string Status { get; init; } = string.Empty;
+    public string CompanyId { get; init; } = string.Empty;
+    public string? Environment { get; init; }
+
+    /// <summary>In reais; the short lines send it as decimal text.</summary>
+    public decimal? Amount { get; init; }
+    public string? AccessKey { get; init; }
+
+    /// <summary>Number of the note on the short lines.</summary>
+    public long? Number { get; init; }
+    public string? RecipientName { get; init; }
+    public string? CreatedAt { get; init; }
+    public string? AuthorizedAt { get; init; }
+
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; init; }
+
+    /// <summary>True for a line of an imported NFS-e (read only).</summary>
+    public bool IsExternal => Source == "external";
 }
 
 /// <summary>Whether the national NFS-e portal is answering (<c>GET /v1/fiscal-portal/status</c>).</summary>

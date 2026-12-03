@@ -6,6 +6,24 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.6.0 (2026-12-03)
+
+Follows the public API contract of `spec/openapi.json` (146 operations; `info.version` 0.6.0).
+
+### Added
+
+- Payment reminder: `Companies.GetPaymentReminderAsync|SetPaymentReminderAsync` (`/companies/{id}/payment-reminder`), `PaymentReminder`, `SetPaymentReminderParams` (`ReplyTo = null` sends an explicit null).
+- Push: `Devices.RegisterAsync|DeleteAsync` (`/devices`) and `NotificationPreferences.GetAsync|UpdateAsync` (`/notification-preferences`). They need a person's session; an API key gets `403 USER_REQUIRED`.
+- Imported NFS-e, read only: `ExternalInvoices.ListAsync|IterateAsync|GetAsync` (`/external-invoices`, filters `companyId`, `direction`, `year`), `ExternalInvoice`.
+- `Invoices.OverviewAsync(period, source)` and `InvoiceOverview.Source`.
+- `Companies.RevenueSummaryAsync(id, year, origem)`, `RevenueSummary.Origem|FaturadoPorOrigem`.
+- `PaymentReminderErrorCodes`, `PushErrorCodes`, `ExternalInvoiceErrorCodes`: `PAYMENT_REMINDER_DAYS_INVALID`, `PAYMENT_REMINDER_REPLY_TO_INVALID`, `DEVICE_NOT_FOUND`, `USER_REQUIRED`, `EXTERNAL_INVOICE_READ_ONLY`.
+
+### Changed
+
+- `InvoiceOverview.RecentInvoices` is now a list of `OverviewRecentInvoice`: the overview mixes full NFS-e with short NF-e/NFC-e and imported lines (amount as decimal text, possibly null). Fields outside the common ones are in `Extra`.
+- `OverviewAsync` and `RevenueSummaryAsync` got a new optional parameter before the `CancellationToken`: a caller that passed the token by position must name it (`ct:`) and recompile.
+
 ## 0.5.0 (2026-12-03)
 
 Follows the public API contract of `spec/openapi.json` (138 operations, 51 webhook events; `info.version` 0.5.0).

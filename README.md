@@ -8,7 +8,7 @@
 - **Webhook signature check** in constant time.
 - **No package dependencies**: `HttpClient` and `System.Text.Json` come with .NET. Library only, no CLI.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.4.0, 138 operations) is at <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.6.0, 146 operations) is at <https://notas.arquivix.com/openapi.json>.
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
@@ -239,6 +239,42 @@ await client.Invoices.MarkPaidAsync(invoiceId); // PaidAt; UnmarkPaidAsync undoe
 await client.EmailPreferences.UpdateAsync(dasMeiReminder: false);
 ```
 
+### Payment reminder
+
+Off by default. When on, the customer of each NFS-e issued afterwards gets at most 2 e-mails with the Pix of the note while it is unpaid, the first `DaysAfterIssue` days (1 to 30) after the issue. `ReplyTo = null` goes back to the owner's e-mail.
+
+```csharp
+await client.Companies.SetPaymentReminderAsync(companyId, new SetPaymentReminderParams { Enabled = true, DaysAfterIssue = 5 });
+var reminder = (await client.Companies.GetPaymentReminderAsync(companyId)).Data!; // MaxReminders == 2
+```
+
+Invalid values answer `422` with `PaymentReminderErrorCodes.DaysInvalid` or `PaymentReminderReplyToInvalid`.
+
+### Push devices and notification preferences
+
+For the mobile app: they need a person's session. An API key gets `403 USER_REQUIRED` (`PushErrorCodes.UserRequired`).
+
+```csharp
+var device = (await client.Devices.RegisterAsync(new RegisterDeviceParams(fcmToken, DevicePlatforms.Android))).Data!;
+await client.NotificationPreferences.UpdateAsync(new PushPreferences { InvoicePaid = false }); // null fields stay as they are
+await client.Devices.DeleteAsync(device.Id);
+```
+
+### Imported NFS-e (read only)
+
+NFS-e not issued by Arquivix Notas, imported from the national portal. They never use credits and cannot be cancelled or replaced here (`409 EXTERNAL_INVOICE_READ_ONLY`). `direction` is `issued` or `received`.
+
+```csharp
+await foreach (var item in client.ExternalInvoices.IterateAsync(companyId: companyId, direction: "issued", year: 2026))
+{
+    var invoice = item.Data!; // invoice.Amount, invoice.NfseNumber, invoice.ReadOnly
+}
+
+var overview = (await client.Invoices.OverviewAsync(source: "external")).Data!; // all, arquivix or external
+var revenue = (await client.Companies.RevenueSummaryAsync(companyId, 2026, origem: "externa")).Data!;
+// revenue.FaturadoPorOrigem.Arquivix / .Externa; the limit always counts every origin
+```
+
 ### Cancel an invoice
 
 ```csharp
@@ -350,10 +386,13 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Billing` | `PlanAsync`, `UsageAsync` |
 | `client.ServiceCodes` | `SuggestAsync` |
 | `client.EmailPreferences` | `GetAsync`, `UpdateAsync` |
+| `client.Devices` | `RegisterAsync`, `DeleteAsync` (person session only) |
+| `client.NotificationPreferences` | `GetAsync`, `UpdateAsync` (person session only) |
+| `client.ExternalInvoices` | `ListAsync`, `IterateAsync`, `GetAsync` |
 | `client.Plans` | `ListAsync`, `GetAsync` (public prices, no key needed), `QuoteAsync` (not in the contract) |
 | `client.Health` | `LiveAsync`, `ReadyAsync` |
 
-All 138 operations of the contract 0.4.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
+All 146 operations of the contract 0.6.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK.
 

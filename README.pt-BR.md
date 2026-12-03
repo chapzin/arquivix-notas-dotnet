@@ -4,7 +4,7 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.4.0, 138 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.6.0, 146 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
@@ -71,4 +71,40 @@ await client.Invoices.MarkPaidAsync(notaId); // PaidAt; UnmarkPaidAsync undoes i
 
 ```csharp
 await client.EmailPreferences.UpdateAsync(dasMeiReminder: false);
+```
+
+## Lembrete de cobrança
+
+Desligado por padrão. Ligado, o cliente de cada NFS-e emitida depois recebe no máximo 2 e-mails com o Pix da nota enquanto ela não for paga, o primeiro `DaysAfterIssue` dias (1 a 30) depois da emissão. `ReplyTo = null` volta para o e-mail do dono.
+
+```csharp
+await client.Companies.SetPaymentReminderAsync(empresaId, new SetPaymentReminderParams { Enabled = true, DaysAfterIssue = 5 });
+var lembrete = (await client.Companies.GetPaymentReminderAsync(empresaId)).Data!; // MaxReminders == 2
+```
+
+Valor inválido responde `422` com `PaymentReminderErrorCodes.DaysInvalid` ou `PaymentReminderReplyToInvalid`.
+
+## Push e preferências de notificação
+
+Para o app do celular: exigem sessão de pessoa. Chave de API recebe `403 USER_REQUIRED` (`PushErrorCodes.UserRequired`).
+
+```csharp
+var aparelho = (await client.Devices.RegisterAsync(new RegisterDeviceParams(tokenFcm, DevicePlatforms.Android))).Data!;
+await client.NotificationPreferences.UpdateAsync(new PushPreferences { InvoicePaid = false }); // campos null ficam como estão
+await client.Devices.DeleteAsync(aparelho.Id);
+```
+
+## NFS-e importadas (somente leitura)
+
+NFS-e que o Arquivix Notas não emitiu, importadas do portal nacional. Não gastam crédito e não podem ser canceladas nem substituídas aqui (`409 EXTERNAL_INVOICE_READ_ONLY`). `direction` é `issued` (emitidas) ou `received` (recebidas).
+
+```csharp
+await foreach (var item in client.ExternalInvoices.IterateAsync(companyId: empresaId, direction: "issued", year: 2026))
+{
+    var nota = item.Data!; // nota.Amount, nota.NfseNumber, nota.ReadOnly
+}
+
+var painel = (await client.Invoices.OverviewAsync(source: "external")).Data!; // all, arquivix ou external
+var receita = (await client.Companies.RevenueSummaryAsync(empresaId, 2026, origem: "externa")).Data!;
+// receita.FaturadoPorOrigem.Arquivix / .Externa; o limite sempre soma todas as origens
 ```
