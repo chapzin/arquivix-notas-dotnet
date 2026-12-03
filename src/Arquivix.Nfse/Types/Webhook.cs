@@ -56,11 +56,12 @@ public static class WebhookEvents
     public const string CteDocumentCancelled = "cte.document.cancelled";
     public const string CteDocumentCancellationRejected = "cte.document.cancellation_rejected";
     public const string CteDocumentCorrected = "cte.document.corrected";
+    public const string NfseInvoiceViewed = "nfse.invoice.viewed";
 
     /// <summary>Only sent by <c>Webhooks.TestAsync</c>; it cannot be subscribed.</summary>
     public const string WebhookTest = "webhook.test";
 
-    /// <summary>All fifty subscribable events (NFS-e, NF-e, NFC-e and CT-e).</summary>
+    /// <summary>All fifty-one subscribable events (NFS-e, NF-e, NFC-e and CT-e).</summary>
     public static IReadOnlyList<string> All { get; } = new[]
     {
         InvoiceAuthorized,
@@ -113,6 +114,7 @@ public static class WebhookEvents
         CteDocumentCancelled,
         CteDocumentCancellationRejected,
         CteDocumentCorrected,
+        NfseInvoiceViewed,
     };
 }
 

@@ -82,6 +82,6 @@ public class ConstructionTests
     [Fact]
     public void Version_constant_matches_the_package()
     {
-        Assert.Equal("0.4.0", ArquivixClient.Version);
+        Assert.Equal("0.5.0", ArquivixClient.Version);
     }
 }

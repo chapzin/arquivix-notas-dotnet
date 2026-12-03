@@ -54,6 +54,21 @@ public sealed class CompaniesResource
     }
 
     /// <summary>Revenue of the year against the MEI or Simples Nacional limit (<c>GET /v1/companies/{id}/revenue-summary</c>).</summary>
+    /// <summary>Pix key of the company; <c>Data</c> is null when it has none.</summary>
+    public Task<Result<PixKey?>> GetPixKeyAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<PixKey?>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(id)}/pix-key", ct: ct);
+
+    /// <summary>
+    /// Saves the key printed on the notes as a static Pix (no automatic reconciliation). A key that is not the CNPJ
+    /// of the company needs <c>DeclaredByOwner = true</c>.
+    /// </summary>
+    public Task<Result<PixKey>> SetPixKeyAsync(string id, SetPixKeyParams parameters, CancellationToken ct = default)
+        => _http.RequestAsync<PixKey>(HttpMethod.Put, $"/companies/{Uri.EscapeDataString(id)}/pix-key", body: parameters, ct: ct);
+
+    /// <summary>Removes the Pix key; the notes stop carrying the Pix code.</summary>
+    public Task<Result<JsonElement>> DeletePixKeyAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Delete, $"/companies/{Uri.EscapeDataString(id)}/pix-key", ct: ct);
+
     public Task<Result<RevenueSummary>> RevenueSummaryAsync(string id, int? year = null, CancellationToken ct = default)
         => _http.RequestAsync<RevenueSummary>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(id)}/revenue-summary", query: HttpTransport.Query(("year", year)), ct: ct);
 

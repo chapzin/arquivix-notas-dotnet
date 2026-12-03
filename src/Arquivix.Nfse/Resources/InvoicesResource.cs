@@ -282,6 +282,18 @@ public sealed class InvoicesResource
     public Task<Result<JsonElement>> CorrectAsync(string id, string correction, CancellationToken ct = default)
         => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/invoices/{Uri.EscapeDataString(id)}/corrections", body: new JsonObject { ["correction"] = correction }, ct: ct);
 
+    /// <summary>Static Pix of the net amount of an authorized note (key of the company, no reconciliation).</summary>
+    public Task<Result<InvoicePix>> PixAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<InvoicePix>(HttpMethod.Get, $"/invoices/{Uri.EscapeDataString(id)}/pix", ct: ct);
+
+    /// <summary>Marks the note paid by hand (<c>PaidAt</c>); nothing is reconciled automatically.</summary>
+    public Task<Result<Invoice>> MarkPaidAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<Invoice>(HttpMethod.Post, $"/invoices/{Uri.EscapeDataString(id)}/paid", ct: ct);
+
+    /// <summary>Undoes <see cref="MarkPaidAsync"/>.</summary>
+    public Task<Result<Invoice>> UnmarkPaidAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<Invoice>(HttpMethod.Delete, $"/invoices/{Uri.EscapeDataString(id)}/paid", ct: ct);
+
     public Task<Result<JsonElement>> DiscardAsync(string id, CancellationToken ct = default)
         => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/invoices/{Uri.EscapeDataString(id)}/discard", ct: ct);
 

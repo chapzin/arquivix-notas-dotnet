@@ -8,9 +8,9 @@
 - **Webhook signature check** in constant time.
 - **No package dependencies**: `HttpClient` and `System.Text.Json` come with .NET. Library only, no CLI.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.4.0, 129 operations) is at <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.4.0, 138 operations) is at <https://notas.arquivix.com/openapi.json>.
 
-Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
 ## Install
 
@@ -213,13 +213,29 @@ await client.Invoices.NumberGapsAsync("nfe", companyId);
 await client.Cte.ReadinessAsync(companyId);
 ```
 
-### Suggest a service code (preview)
+### Suggest a service code
 
-`ServiceCodes.SuggestAsync` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+`ServiceCodes.SuggestAsync` (`GET /service-codes/suggest`) suggests national service codes (cTribNac) for a description in everyday words.
 
 ```csharp
 var s = await client.ServiceCodes.SuggestAsync("criação de sites", companyId);
 // s.Value.Candidatos[0].CTribNac, Descricao, Confianca; s.Value.AvisoMei for a MEI company
+```
+
+### Receive by Pix
+
+Save the company Pix key once: every authorized note then carries a static Pix (BR Code) of its net amount. The Pix is static, by the company key: there is no automatic reconciliation, and a note is marked paid by hand. A key that is not the company CNPJ needs `declaredByOwner: true`.
+
+```csharp
+await client.Companies.SetPixKeyAsync(companyId, new SetPixKeyParams(PixKeyTypes.Cnpj, "12345678000195"));
+var pix = (await client.Invoices.PixAsync(invoiceId)).Data!; // pix.CopiaECola, pix.Amount
+await client.Invoices.MarkPaidAsync(invoiceId); // PaidAt; UnmarkPaidAsync undoes it
+```
+
+### E-mail preferences
+
+```csharp
+await client.EmailPreferences.UpdateAsync(dasMeiReminder: false);
 ```
 
 ### Cancel an invoice
@@ -310,9 +326,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Namespace | Operations |
 | --- | --- |
-| `client.Companies` | `CreateAsync`, `GetAsync`, `UpdateAsync`, `RemoveAsync`, `ListAsync`, `IterateAsync`, `RevenueSummaryAsync`, `GetNfeSettingsAsync`, `UpdateNfeSettingsAsync` |
+| `client.Companies` | `CreateAsync`, `GetAsync`, `UpdateAsync`, `RemoveAsync`, `ListAsync`, `IterateAsync`, `RevenueSummaryAsync`, `GetNfeSettingsAsync`, `UpdateNfeSettingsAsync`, `GetPixKeyAsync`, `SetPixKeyAsync`, `DeletePixKeyAsync` |
 | `client.Certificates` | `UploadAsync`, `ListAsync`, `RemoveAsync`, `ProcuradorAsync` |
-| `client.Invoices` | `CreateAsync`, `CreateBatchAsync`, `CalculateAsync`, `GetAsync`, `ListAsync`, `IterateAsync`, `EventsAsync`, `PdfAsync`, `XmlAsync`, `DownloadUrlAsync`, `SendEmailAsync`, `CancelAsync`, `SubstituteAsync`, `OverviewAsync`, `ReviewAsync`, `CreateNfeAsync`, `ValidateAsync`, `GetByExternalIdAsync`, `ResubmitAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventXmlAsync`, `NumberingAsync`, `NumberGapsAsync`, `CreateInutilizationAsync`, `ListInutilizationsAsync`, `InutilizationXmlAsync` |
+| `client.Invoices` | `CreateAsync`, `CreateBatchAsync`, `CalculateAsync`, `GetAsync`, `ListAsync`, `IterateAsync`, `EventsAsync`, `PdfAsync`, `XmlAsync`, `DownloadUrlAsync`, `SendEmailAsync`, `CancelAsync`, `SubstituteAsync`, `OverviewAsync`, `ReviewAsync`, `CreateNfeAsync`, `ValidateAsync`, `GetByExternalIdAsync`, `ResubmitAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventXmlAsync`, `NumberingAsync`, `NumberGapsAsync`, `CreateInutilizationAsync`, `ListInutilizationsAsync`, `InutilizationXmlAsync`, `PixAsync`, `MarkPaidAsync`, `UnmarkPaidAsync` |
 | `client.Cte` | `ReadinessAsync`, `CreateAsync`, `ListAsync`, `IterateAsync`, `GetAsync`, `ResubmitAsync`, `CancelAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventsAsync`, `EventXmlAsync`, `PdfAsync`, `XmlAsync` |
 | `client.Customers` | `SearchAsync`, `IterateAsync`, `GetAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.Cnpj` | `LookupAsync` |
@@ -331,11 +347,12 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Webhooks` | `ListAsync`, `CreateAsync`, `RemoveAsync`, `TestAsync`, `Deliveries.ListAsync/IterateAsync/StatsAsync/RetryAsync` |
 | `client.Credits` | `BalanceAsync`, `PlansAsync`, `HistoryAsync`, `IterateHistoryAsync`, `PreviewPurchaseAsync` |
 | `client.Billing` | `PlanAsync`, `UsageAsync` |
-| `client.ServiceCodes` | `SuggestAsync` (preview, not in the published contract yet) |
+| `client.ServiceCodes` | `SuggestAsync` |
+| `client.EmailPreferences` | `GetAsync`, `UpdateAsync` |
 | `client.Plans` | `ListAsync`, `GetAsync` (public prices, no key needed), `QuoteAsync` (not in the contract) |
 | `client.Health` | `LiveAsync`, `ReadyAsync` |
 
-All 129 operations of the contract 0.4.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
+All 138 operations of the contract 0.4.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK.
 

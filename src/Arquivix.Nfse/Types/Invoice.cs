@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.Json;
 
 namespace Arquivix.Nfse;
@@ -398,6 +399,15 @@ public sealed record Invoice
     /// <summary>When a scheduled invoice is released (ISO); <c>null</c> for an immediate one.</summary>
     public string? ScheduledFor { get; init; }
 
+    /// <summary>When the customer first opened the note (ISO), or null.</summary>
+    public string? ViewedAt { get; init; }
+
+    /// <summary>When the note was marked paid by hand (ISO), or null. There is no automatic reconciliation.</summary>
+    public string? PaidAt { get; init; }
+
+    /// <summary>The last error in plain Portuguese, or null.</summary>
+    public ExplainedError? ExplainedError { get; init; }
+
     /// <summary>One of <see cref="InvoiceCancellationReasons"/>; null until a cancellation is requested.</summary>
     public string? CancellationReason { get; init; }
 
@@ -495,6 +505,8 @@ public sealed record InvoiceOverviewCounts
     public int Authorized { get; init; }
     public int Processing { get; init; }
     public int Rejected { get; init; }
+    public int Viewed { get; init; }
+    public int Paid { get; init; }
 }
 
 /// <summary>One day of the overview chart.</summary>
@@ -606,4 +618,7 @@ public sealed record InvoiceCalculation
     public IReadOnlyList<CalculationPendingField> PendingFields { get; init; } = Array.Empty<CalculationPendingField>();
     public CalculationBlocking? Blocking { get; init; }
     public JsonElement Trace { get; init; }
+
+    /// <summary>What the Sefin may refuse (warnings only, never blocking).</summary>
+    [JsonPropertyName("pendencias")] public IReadOnlyList<Pendency> Pendencias { get; init; } = Array.Empty<Pendency>();
 }

@@ -109,6 +109,15 @@ public class OpenApiCoverageTests
         ["webhooks_test"] = ("Webhooks.TestAsync", "POST /webhooks/{id}/test"),
         ["certificates_procurador"] = ("Certificates.ProcuradorAsync", "GET /companies/{companyId}/certificates/procurador"),
         ["companies_getNfeSettings"] = ("Companies.GetNfeSettingsAsync", "GET /companies/{id}/nfe-settings"),
+        ["companies_getPixKey"] = ("Companies.GetPixKeyAsync", "GET /companies/{id}/pix-key"),
+        ["companies_setPixKey"] = ("Companies.SetPixKeyAsync", "PUT /companies/{id}/pix-key"),
+        ["companies_deletePixKey"] = ("Companies.DeletePixKeyAsync", "DELETE /companies/{id}/pix-key"),
+        ["emailPreferences_get"] = ("EmailPreferences.GetAsync", "GET /email-preferences"),
+        ["emailPreferences_update"] = ("EmailPreferences.UpdateAsync", "PUT /email-preferences"),
+        ["invoices_getPix"] = ("Invoices.PixAsync", "GET /invoices/{id}/pix"),
+        ["invoices_markPaid"] = ("Invoices.MarkPaidAsync", "POST /invoices/{id}/paid"),
+        ["invoices_unmarkPaid"] = ("Invoices.UnmarkPaidAsync", "DELETE /invoices/{id}/paid"),
+        ["serviceCodes_suggest"] = ("ServiceCodes.SuggestAsync", "GET /service-codes/suggest"),
         ["companies_revenueSummary"] = ("Companies.RevenueSummaryAsync", "GET /companies/{id}/revenue-summary"),
         ["companies_updateNfeSettings"] = ("Companies.UpdateNfeSettingsAsync", "PUT /companies/{id}/nfe-settings"),
         ["cte_cancel"] = ("Cte.CancelAsync", "POST /cte/{id}/cancel"),
@@ -172,7 +181,6 @@ public class OpenApiCoverageTests
     {
         LoadSpec(out var version);
         Assert.Equal("0.4.0", version);
-        Assert.Equal(ArquivixClient.Version, version);
     }
 
     [Fact]
@@ -182,7 +190,7 @@ public class OpenApiCoverageTests
 
         Assert.Empty(spec.Keys.Except(Implemented.Keys).OrderBy(x => x));
         Assert.Empty(Implemented.Keys.Except(spec.Keys).OrderBy(x => x));
-        Assert.Equal(129, spec.Count);
+        Assert.Equal(138, spec.Count);
     }
 
     [Fact]

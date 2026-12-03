@@ -69,10 +69,21 @@ public sealed class CteResource
     }
 }
 
-/// <summary>
-/// Service code suggestion. Preview: <c>GET /v1/service-codes/suggest</c> is not in the published contract yet;
-/// until it is, the API may answer 404.
-/// </summary>
+/// <summary>National service code (cTribNac) suggestions for a description in everyday words.</summary>
+/// <summary>E-mail preferences of the account (today, the monthly DAS-MEI reminder).</summary>
+public sealed class EmailPreferencesResource
+{
+    private readonly HttpTransport _http;
+
+    internal EmailPreferencesResource(HttpTransport http) => _http = http;
+
+    public Task<Result<EmailPreferences>> GetAsync(CancellationToken ct = default)
+        => _http.RequestAsync<EmailPreferences>(HttpMethod.Get, "/email-preferences", ct: ct);
+
+    public Task<Result<EmailPreferences>> UpdateAsync(bool dasMeiReminder, CancellationToken ct = default)
+        => _http.RequestAsync<EmailPreferences>(HttpMethod.Put, "/email-preferences", body: new EmailPreferences(dasMeiReminder), ct: ct);
+}
+
 public sealed class ServiceCodesResource
 {
     private readonly HttpTransport _http;

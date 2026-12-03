@@ -115,7 +115,7 @@ public sealed record CteListParams
     public string? Cursor { get; init; }
 }
 
-/// <summary>National service codes suggested for a description (preview).</summary>
+/// <summary>National service codes suggested for a description.</summary>
 public sealed record ServiceCodeSuggestion
 {
     [JsonPropertyName("candidatos")] public IReadOnlyList<ServiceCodeCandidate> Candidatos { get; init; } = Array.Empty<ServiceCodeCandidate>();
