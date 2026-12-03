@@ -286,6 +286,12 @@ public sealed record InvoiceListParams
     /// <summary>CPF or CNPJ of the customer (digits).</summary>
     public string? CustomerTaxId { get; init; }
 
+    /// <summary><c>nfse</c>, <c>nfe</c>, <c>nfce</c> or <c>all</c>.</summary>
+    public string? Type { get; init; }
+
+    /// <summary><c>dashboard</c>, <c>api</c>, <c>integration</c>, <c>schedule</c> or <c>import</c>.</summary>
+    public string? Origin { get; init; }
+
     public int? Limit { get; init; }
     public string? Cursor { get; init; }
 }

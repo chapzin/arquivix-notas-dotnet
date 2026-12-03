@@ -78,11 +78,15 @@ public sealed class ServiceFavoritesResource
 
     internal ServiceFavoritesResource(HttpTransport http) => _http = http;
 
-    /// <summary>Lists the favorite services of a company (<c>GET /v1/companies/{companyId}/service-favorites</c>).</summary>
-    public Task<Result<IReadOnlyList<ServiceFavorite>>> ListAsync(string companyId, CancellationToken ct = default)
+    /// <summary>
+    /// Lists the favorite services of a company (<c>GET /v1/companies/{companyId}/service-favorites</c>);
+    /// <c>kind</c> is <c>service</c>, <c>product</c> or <c>null</c> for every kind.
+    /// </summary>
+    public Task<Result<IReadOnlyList<ServiceFavorite>>> ListAsync(string companyId, string? kind = null, CancellationToken ct = default)
         => _http.RequestAsync<IReadOnlyList<ServiceFavorite>>(
             HttpMethod.Get,
             $"/companies/{Uri.EscapeDataString(companyId)}/service-favorites",
+            query: HttpTransport.Query(("kind", kind)),
             ct: ct);
 
     /// <summary>Saves a favorite service (<c>POST /v1/companies/{companyId}/service-favorites</c>).</summary>

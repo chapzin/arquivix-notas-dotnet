@@ -7,7 +7,7 @@ namespace Arquivix.Nfse;
 /// <see cref="JsonPropertyNameAttribute"/> — pass-through, no re-casing.</remarks>
 public sealed record BillingPlanInfo
 {
-    /// <summary>Open string: <c>free</c>, <c>self-hosted</c>, <c>solo</c>, <c>equipe</c>, <c>empresa</c>, <c>escala</c>, ...</summary>
+    /// <summary>Open string: <c>free</c>, <c>solo</c>, <c>equipe</c>, <c>empresa</c>, <c>escala</c>, ...</summary>
     public string Slug { get; init; } = string.Empty;
 
     public string Name { get; init; } = string.Empty;

@@ -45,10 +45,11 @@ public sealed class SchedulesResource
         string id,
         int? limit = null,
         string? cursor = null,
+        string? type = null,
         CancellationToken ct = default)
         => _http.ListAsync<ScheduleRun>(
             Path(id) + "/runs",
-            HttpTransport.Query(("limit", limit), ("cursor", cursor)),
+            HttpTransport.Query(("type", type), ("limit", limit), ("cursor", cursor)),
             HttpTransport.MapPlain<ScheduleRun>(),
             ct);
 
@@ -60,6 +61,7 @@ public sealed class SchedulesResource
         return HttpTransport.Query(
             ("status", parameters.Status),
             ("companyId", parameters.CompanyId),
+            ("type", parameters.Type),
             ("limit", parameters.Limit),
             ("cursor", parameters.Cursor));
     }

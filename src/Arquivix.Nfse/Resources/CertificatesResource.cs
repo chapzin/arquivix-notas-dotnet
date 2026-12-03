@@ -92,4 +92,8 @@ public sealed class CertificatesResource
             ? new Result<bool>(true, null)
             : new Result<bool>(false, result.Error);
     }
+
+    /// <summary>Whether a procurador certificate can sign for the company.</summary>
+    public Task<Result<ProcuradorCertificate>> ProcuradorAsync(string companyId, CancellationToken ct = default)
+        => _http.RequestAsync<ProcuradorCertificate>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(companyId)}/certificates/procurador", ct: ct);
 }

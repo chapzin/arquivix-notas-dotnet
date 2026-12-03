@@ -122,6 +122,8 @@ public sealed class InvoicesResource
                 ("to", parameters.To),
                 ("externalId", parameters.ExternalId),
                 ("customerTaxId", parameters.CustomerTaxId),
+                ("type", parameters.Type),
+                ("origin", parameters.Origin),
                 ("limit", parameters.Limit),
                 ("cursor", parameters.Cursor)),
             HttpTransport.MapPlain<Invoice>(),
@@ -141,6 +143,8 @@ public sealed class InvoicesResource
                 ("to", parameters.To),
                 ("externalId", parameters.ExternalId),
                 ("customerTaxId", parameters.CustomerTaxId),
+                ("type", parameters.Type),
+                ("origin", parameters.Origin),
                 ("limit", parameters.Limit),
                 ("cursor", parameters.Cursor)),
             HttpTransport.MapPlain<Invoice>(),
@@ -159,9 +163,9 @@ public sealed class InvoicesResource
             HttpTransport.MapPlain<InvoiceEvent>(),
             ct);
 
-    /// <summary>Downloads the rendered PDF (<c>GET /v1/invoices/{id}/pdf</c>).</summary>
-    public Task<Result<DownloadedFile>> PdfAsync(string id, CancellationToken ct = default)
-        => _http.RequestRawAsync(HttpMethod.Get, $"/invoices/{Uri.EscapeDataString(id)}/pdf", ct: ct);
+    /// <summary>Downloads the rendered PDF (<c>GET /v1/invoices/{id}/pdf</c>); <c>layout</c> is the DANFE layout, <c>80mm</c> or <c>a4</c>.</summary>
+    public Task<Result<DownloadedFile>> PdfAsync(string id, string? layout = null, CancellationToken ct = default)
+        => _http.RequestRawAsync(HttpMethod.Get, $"/invoices/{Uri.EscapeDataString(id)}/pdf", query: HttpTransport.Query(("layout", layout)), ct: ct);
 
     /// <summary>Downloads the raw XML fiscal document (<c>GET /v1/invoices/{id}/xml</c>).</summary>
     public Task<Result<DownloadedFile>> XmlAsync(string id, CancellationToken ct = default)
@@ -258,4 +262,61 @@ public sealed class InvoicesResource
                 invoiceIds = invoiceIds.ToArray(),
             },
             ct: ct);
+
+    /// <summary>Issues an NF-e or NFC-e (body with <c>type</c> <c>nfe</c> or <c>nfce</c>). Homologação only for now.</summary>
+    public Task<Result<JsonElement>> CreateNfeAsync(object body, string? idempotencyKey = null, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, "/invoices", body: body, idempotencyKey: idempotencyKey, ct: ct);
+
+    /// <summary>Validates a document without issuing it (<c>POST /v1/invoices/validate</c>).</summary>
+    public Task<Result<JsonElement>> ValidateAsync(object body, bool? includeXml = null, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, "/invoices/validate", body: body, query: HttpTransport.Query(("includeXml", includeXml is null ? null : includeXml.Value ? "true" : "false")), ct: ct);
+
+    public Task<Result<Invoice>> GetByExternalIdAsync(string externalId, CancellationToken ct = default)
+        => _http.RequestAsync<Invoice>(HttpMethod.Get, $"/invoices/external/{Uri.EscapeDataString(externalId)}", ct: ct);
+
+    /// <summary>Sends a rejected NF-e or NFC-e again with a corrected body (<c>PUT /v1/invoices/{id}</c>).</summary>
+    public Task<Result<JsonElement>> ResubmitAsync(string id, object body, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Put, $"/invoices/{Uri.EscapeDataString(id)}", body: body, ct: ct);
+
+    /// <summary>Correction letter of an authorized NF-e.</summary>
+    public Task<Result<JsonElement>> CorrectAsync(string id, string correction, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/invoices/{Uri.EscapeDataString(id)}/corrections", body: new JsonObject { ["correction"] = correction }, ct: ct);
+
+    public Task<Result<JsonElement>> DiscardAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/invoices/{Uri.EscapeDataString(id)}/discard", ct: ct);
+
+    /// <summary>Asks the SEFAZ again for a document without a final answer.</summary>
+    public Task<Result<JsonElement>> SyncAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/invoices/{Uri.EscapeDataString(id)}/sync", ct: ct);
+
+    public Task<Result<DownloadedFile>> EventXmlAsync(string id, string eventId, CancellationToken ct = default)
+        => _http.RequestRawAsync(HttpMethod.Get, $"/invoices/{Uri.EscapeDataString(id)}/events/{Uri.EscapeDataString(eventId)}/xml", ct: ct);
+
+    /// <summary>Last number used in each series; <paramref name="type"/> is <c>nfe</c> or <c>nfce</c>.</summary>
+    public Task<Result<IReadOnlyList<NfeLastNumber>>> NumberingAsync(string type, string? companyId = null, CancellationToken ct = default)
+        => _http.RequestAsync<IReadOnlyList<NfeLastNumber>>(HttpMethod.Get, "/invoices/numbering", query: HttpTransport.Query(("type", type), ("companyId", companyId)), ct: ct);
+
+    /// <summary>Ranges of skipped numbers; <paramref name="type"/> is <c>nfe</c> or <c>nfce</c>.</summary>
+    public Task<Result<IReadOnlyList<NfeNumberGap>>> NumberGapsAsync(string type, string? companyId = null, CancellationToken ct = default)
+        => _http.RequestAsync<IReadOnlyList<NfeNumberGap>>(HttpMethod.Get, "/invoices/number-gaps", query: HttpTransport.Query(("type", type), ("companyId", companyId)), ct: ct);
+
+    /// <summary>Inutilizes a range of numbers; safe to retry with the same idempotency key.</summary>
+    public Task<Result<JsonElement>> CreateInutilizationAsync(NfeInutilizationParams parameters, string? idempotencyKey = null, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, "/invoices/inutilizations", body: parameters, idempotencyKey: idempotencyKey, ct: ct);
+
+    public Task<Result<Paginated<JsonElement>>> ListInutilizationsAsync(
+        string type,
+        string? companyId = null,
+        string? status = null,
+        int? limit = null,
+        string? cursor = null,
+        CancellationToken ct = default)
+        => _http.ListAsync(
+            "/invoices/inutilizations",
+            HttpTransport.Query(("type", type), ("companyId", companyId), ("status", status), ("limit", limit), ("cursor", cursor)),
+            HttpTransport.MapPlain<JsonElement>(),
+            ct);
+
+    public Task<Result<DownloadedFile>> InutilizationXmlAsync(string id, string type, CancellationToken ct = default)
+        => _http.RequestRawAsync(HttpMethod.Get, $"/invoices/inutilizations/{Uri.EscapeDataString(id)}/xml", query: HttpTransport.Query(("type", type)), ct: ct);
 }

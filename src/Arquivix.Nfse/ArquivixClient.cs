@@ -22,7 +22,7 @@ namespace Arquivix.Nfse;
 public sealed class ArquivixClient : IDisposable
 {
     /// <summary>The SDK version, the same as the package version.</summary>
-    public const string Version = "0.3.0";
+    public const string Version = "0.4.0";
 
     private readonly HttpTransport _transport;
 
@@ -67,6 +67,12 @@ public sealed class ArquivixClient : IDisposable
 
     /// <summary>The DPS numbering of a company: get, set.</summary>
     public DpsSequenceResource DpsSequence { get; }
+
+    /// <summary>CT-e (road freight, model 57), homologação (test) only for now.</summary>
+    public CteResource Cte { get; }
+
+    /// <summary>Service code suggestion (preview, outside the published contract).</summary>
+    public ServiceCodesResource ServiceCodes { get; }
 
     /// <summary>The fiscal profile history of a company: list, upsert, approve.</summary>
     public FiscalProfilesResource FiscalProfiles { get; }
@@ -130,6 +136,8 @@ public sealed class ArquivixClient : IDisposable
         AccountantPackage = new AccountantPackageResource(_transport);
         InvoicePackage = new InvoicePackageResource(_transport);
         DpsSequence = new DpsSequenceResource(_transport);
+        Cte = new CteResource(_transport);
+        ServiceCodes = new ServiceCodesResource(_transport);
         FiscalProfiles = new FiscalProfilesResource(_transport);
         ServiceTaxProfiles = new ServiceTaxProfilesResource(_transport);
         FiscalPortal = new FiscalPortalResource(_transport);

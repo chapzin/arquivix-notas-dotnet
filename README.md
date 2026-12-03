@@ -1,4 +1,4 @@
-# Arquivix Notas.Nfse
+# Arquivix.Nfse
 
 **The .NET SDK for the [Arquivix](https://notas.arquivix.com) NFS-e API.** Register companies, calculate taxes, issue Brazilian service invoices (NFS-e), follow them by webhook and download the PDF and XML, from .NET 8+.
 
@@ -8,12 +8,14 @@
 - **Webhook signature check** in constant time.
 - **No package dependencies**: `HttpClient` and `System.Text.Json` come with .NET. Library only, no CLI.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.3.0) is at <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.4.0, 129 operations) is at <https://notas.arquivix.com/openapi.json>.
+
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
 
 ## Install
 
 ```bash
-dotnet add package Arquivix Notas.Nfse
+dotnet add package Arquivix.Nfse
 ```
 
 ## Quickstart
@@ -21,7 +23,7 @@ dotnet add package Arquivix Notas.Nfse
 Start with a `arquivix_test_...` key: invoices issued with it have no fiscal value.
 
 ```csharp
-using Arquivix Notas.Nfse;
+using Arquivix.Nfse;
 
 using var client = new ArquivixClient(new ArquivixOptions
 {
@@ -188,6 +190,38 @@ foreach (var item in batch.Data!.Results.Where(r => r.Status == "rejected"))
 
 The route allows 10 batches per minute per tenant (`429` with `Retry-After`).
 
+### Revenue of the year against the MEI limit
+
+```csharp
+var resumo = await client.Companies.RevenueSummaryAsync(companyId, year: 2026);
+if (resumo.IsSuccess)
+    Console.WriteLine($"{resumo.Value.PercentualUsado}% ({resumo.Value.Faixa})");
+// FaturadoAno, LimiteVigente, ProjecaoAno, PorMes (12 months), TopClientes, TopServicos
+```
+
+`Faixa` is `"ok"`, `"atencao"` (above 80%) or `"passou"`; it is `null` when the regime has no limit.
+
+### NF-e, NFC-e and CT-e (homologação)
+
+Available in the test environment only for now (a live key answers `NFE_PRODUCTION_DISABLED`). NF-e, NFC-e and CT-e documents come back as `JsonElement`; the small schemas are typed records.
+
+```csharp
+await client.Companies.GetNfeSettingsAsync(companyId, check: "sefaz");
+await client.Invoices.ValidateAsync(nfeBody, includeXml: true);   // dry run, nothing is issued
+await client.Invoices.CreateNfeAsync(nfeBody, idempotencyKey: "order-1");
+await client.Invoices.NumberGapsAsync("nfe", companyId);
+await client.Cte.ReadinessAsync(companyId);
+```
+
+### Suggest a service code (preview)
+
+`ServiceCodes.SuggestAsync` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+
+```csharp
+var s = await client.ServiceCodes.SuggestAsync("criação de sites", companyId);
+// s.Value.Candidatos[0].CTribNac, Descricao, Confianca; s.Value.AvisoMei for a MEI company
+```
+
 ### Cancel an invoice
 
 ```csharp
@@ -276,15 +310,16 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Namespace | Operations |
 | --- | --- |
-| `client.Companies` | `CreateAsync`, `GetAsync`, `UpdateAsync`, `RemoveAsync`, `ListAsync`, `IterateAsync` |
-| `client.Certificates` | `UploadAsync`, `ListAsync`, `RemoveAsync` |
-| `client.Invoices` | `CreateAsync`, `CreateBatchAsync`, `CalculateAsync`, `GetAsync`, `ListAsync`, `IterateAsync`, `EventsAsync`, `PdfAsync`, `XmlAsync`, `DownloadUrlAsync`, `SendEmailAsync`, `CancelAsync`, `SubstituteAsync`, `OverviewAsync`, `ReviewAsync` |
+| `client.Companies` | `CreateAsync`, `GetAsync`, `UpdateAsync`, `RemoveAsync`, `ListAsync`, `IterateAsync`, `RevenueSummaryAsync`, `GetNfeSettingsAsync`, `UpdateNfeSettingsAsync` |
+| `client.Certificates` | `UploadAsync`, `ListAsync`, `RemoveAsync`, `ProcuradorAsync` |
+| `client.Invoices` | `CreateAsync`, `CreateBatchAsync`, `CalculateAsync`, `GetAsync`, `ListAsync`, `IterateAsync`, `EventsAsync`, `PdfAsync`, `XmlAsync`, `DownloadUrlAsync`, `SendEmailAsync`, `CancelAsync`, `SubstituteAsync`, `OverviewAsync`, `ReviewAsync`, `CreateNfeAsync`, `ValidateAsync`, `GetByExternalIdAsync`, `ResubmitAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventXmlAsync`, `NumberingAsync`, `NumberGapsAsync`, `CreateInutilizationAsync`, `ListInutilizationsAsync`, `InutilizationXmlAsync` |
+| `client.Cte` | `ReadinessAsync`, `CreateAsync`, `ListAsync`, `IterateAsync`, `GetAsync`, `ResubmitAsync`, `CancelAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventsAsync`, `EventXmlAsync`, `PdfAsync`, `XmlAsync` |
 | `client.Customers` | `SearchAsync`, `IterateAsync`, `GetAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.Cnpj` | `LookupAsync` |
 | `client.ServiceFavorites` | `ListAsync`, `CreateAsync`, `DeleteAsync` |
 | `client.AccountantPackage` | `GetAsync`, `UpdateAsync`, `SendAsync`, `ListSendsAsync` |
 | `client.InvoicePackage` | `SummaryAsync`, `DownloadAsync` |
-| `client.DpsSequence` | `GetAsync`, `SetAsync` |
+| `client.DpsSequence` | `GetAsync`, `SetAsync`, `CheckAsync`, `ConfirmAsync` |
 | `client.FiscalProfiles` | `ListAsync`, `UpsertAsync`, `ApproveAsync` |
 | `client.ServiceTaxProfiles` | `ListAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `ApproveAsync` |
 | `client.FiscalPortal` | `StatusAsync` |
@@ -292,14 +327,15 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Imports` | `StartAsync`, `ListAsync`, `GetAsync`, `EmitAsync`, `ListRowsAsync`, `IterateRowsAsync`, `UpdateRowAsync`, `DiscardAsync`, `DownloadTemplateAsync`, `DownloadErrorsAsync` |
 | `client.Integrations` | `ListProvidersAsync` |
 | `client.IntegrationConnections` | `ListAsync`, `CreateAsync`, `GetAsync`, `ValidateAsync`, `UpdateCredentialsAsync`, `ActivateAsync`, `PauseAsync`, `DisconnectAsync`, `ListRulesAsync`, `ReplaceRulesAsync`, `ListEventsAsync`, `ListOperationsAsync` |
-| `client.IntegrationOperations` | `CompleteCustomerAsync`, `RetryAsync` |
+| `client.IntegrationOperations` | `CompleteCustomerAsync`, `RetryAsync`, `ListPendingAsync`, `GetAsync`, `IgnoreAsync`, `ResolveAsync` |
 | `client.Webhooks` | `ListAsync`, `CreateAsync`, `RemoveAsync`, `TestAsync`, `Deliveries.ListAsync/IterateAsync/StatsAsync/RetryAsync` |
 | `client.Credits` | `BalanceAsync`, `PlansAsync`, `HistoryAsync`, `IterateHistoryAsync`, `PreviewPurchaseAsync` |
 | `client.Billing` | `PlanAsync`, `UsageAsync` |
+| `client.ServiceCodes` | `SuggestAsync` (preview, not in the published contract yet) |
 | `client.Plans` | `ListAsync`, `GetAsync` (public prices, no key needed), `QuoteAsync` (not in the contract) |
 | `client.Health` | `LiveAsync`, `ReadyAsync` |
 
-All 94 operations of the contract are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala` (and `self-hosted`); there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
+All 129 operations of the contract 0.4.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK.
 

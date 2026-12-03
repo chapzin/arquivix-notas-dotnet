@@ -18,10 +18,49 @@ public static class WebhookEvents
     public const string InvoiceCancellationRejected = "nfse.invoice.cancellation_rejected";
     public const string InvoiceTakerRejected = "nfse.invoice.taker_rejected";
 
+    public const string NfeDocumentAuthorized = "nfe.document.authorized";
+    public const string NfeDocumentRejected = "nfe.document.rejected";
+    public const string NfeDocumentDenied = "nfe.document.denied";
+    public const string NfeDocumentFailed = "nfe.document.failed";
+    public const string NfeDocumentReconciliationRequired = "nfe.document.reconciliation_required";
+    public const string NfeDocumentManualReview = "nfe.document.manual_review";
+    public const string NfeDocumentDocumentsReady = "nfe.document.documents_ready";
+    public const string NfeDocumentEmailSent = "nfe.document.email_sent";
+    public const string NfeDocumentEmailFailed = "nfe.document.email_failed";
+    public const string NfeDocumentCancelled = "nfe.document.cancelled";
+    public const string NfeDocumentCancellationRejected = "nfe.document.cancellation_rejected";
+    public const string NfeDocumentCorrected = "nfe.document.corrected";
+    public const string NfeInutilizationCompleted = "nfe.inutilization.completed";
+    public const string NfeInutilizationRejected = "nfe.inutilization.rejected";
+    public const string NfceDocumentAuthorized = "nfce.document.authorized";
+    public const string NfceDocumentRejected = "nfce.document.rejected";
+    public const string NfceDocumentDenied = "nfce.document.denied";
+    public const string NfceDocumentFailed = "nfce.document.failed";
+    public const string NfceDocumentReconciliationRequired = "nfce.document.reconciliation_required";
+    public const string NfceDocumentManualReview = "nfce.document.manual_review";
+    public const string NfceDocumentDocumentsReady = "nfce.document.documents_ready";
+    public const string NfceDocumentEmailSent = "nfce.document.email_sent";
+    public const string NfceDocumentEmailFailed = "nfce.document.email_failed";
+    public const string NfceDocumentCancelled = "nfce.document.cancelled";
+    public const string NfceDocumentCancellationRejected = "nfce.document.cancellation_rejected";
+    public const string NfceInutilizationCompleted = "nfce.inutilization.completed";
+    public const string NfceInutilizationRejected = "nfce.inutilization.rejected";
+    public const string NfceContingencyDeadlineNear = "nfce.contingency.deadline_near";
+    public const string NfeContingencyEntered = "nfe.contingency.entered";
+    public const string NfeContingencyExited = "nfe.contingency.exited";
+    public const string CteDocumentAuthorized = "cte.document.authorized";
+    public const string CteDocumentRejected = "cte.document.rejected";
+    public const string CteDocumentDenied = "cte.document.denied";
+    public const string CteDocumentReconciliationRequired = "cte.document.reconciliation_required";
+    public const string CteDocumentManualReview = "cte.document.manual_review";
+    public const string CteDocumentCancelled = "cte.document.cancelled";
+    public const string CteDocumentCancellationRejected = "cte.document.cancellation_rejected";
+    public const string CteDocumentCorrected = "cte.document.corrected";
+
     /// <summary>Only sent by <c>Webhooks.TestAsync</c>; it cannot be subscribed.</summary>
     public const string WebhookTest = "webhook.test";
 
-    /// <summary>All twelve subscribable events.</summary>
+    /// <summary>All fifty subscribable events (NFS-e, NF-e, NFC-e and CT-e).</summary>
     public static IReadOnlyList<string> All { get; } = new[]
     {
         InvoiceAuthorized,
@@ -36,6 +75,44 @@ public static class WebhookEvents
         InvoiceCancelled,
         InvoiceCancellationRejected,
         InvoiceTakerRejected,
+        NfeDocumentAuthorized,
+        NfeDocumentRejected,
+        NfeDocumentDenied,
+        NfeDocumentFailed,
+        NfeDocumentReconciliationRequired,
+        NfeDocumentManualReview,
+        NfeDocumentDocumentsReady,
+        NfeDocumentEmailSent,
+        NfeDocumentEmailFailed,
+        NfeDocumentCancelled,
+        NfeDocumentCancellationRejected,
+        NfeDocumentCorrected,
+        NfeInutilizationCompleted,
+        NfeInutilizationRejected,
+        NfceDocumentAuthorized,
+        NfceDocumentRejected,
+        NfceDocumentDenied,
+        NfceDocumentFailed,
+        NfceDocumentReconciliationRequired,
+        NfceDocumentManualReview,
+        NfceDocumentDocumentsReady,
+        NfceDocumentEmailSent,
+        NfceDocumentEmailFailed,
+        NfceDocumentCancelled,
+        NfceDocumentCancellationRejected,
+        NfceInutilizationCompleted,
+        NfceInutilizationRejected,
+        NfceContingencyDeadlineNear,
+        NfeContingencyEntered,
+        NfeContingencyExited,
+        CteDocumentAuthorized,
+        CteDocumentRejected,
+        CteDocumentDenied,
+        CteDocumentReconciliationRequired,
+        CteDocumentManualReview,
+        CteDocumentCancelled,
+        CteDocumentCancellationRejected,
+        CteDocumentCorrected,
     };
 }
 
@@ -130,6 +207,12 @@ public sealed record WebhookDeliveryListParams
 {
     public int? Hours { get; init; }
     public string? Environment { get; init; }
+    public string? InvoiceId { get; init; }
+    public string? DocumentId { get; init; }
+    public string? EventType { get; init; }
+
+    /// <summary><c>pending</c>, <c>sent</c>, <c>delayed</c>, <c>failed</c> or <c>manual_retry</c>.</summary>
+    public string? Status { get; init; }
     public int? Limit { get; init; }
     public string? Cursor { get; init; }
 }

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.Json;
 using Arquivix.Nfse.Transport;
 
@@ -51,4 +52,16 @@ public sealed class CompaniesResource
             ? new Result<bool>(true, null)
             : new Result<bool>(false, result.Error);
     }
+
+    /// <summary>Revenue of the year against the MEI or Simples Nacional limit (<c>GET /v1/companies/{id}/revenue-summary</c>).</summary>
+    public Task<Result<RevenueSummary>> RevenueSummaryAsync(string id, int? year = null, CancellationToken ct = default)
+        => _http.RequestAsync<RevenueSummary>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(id)}/revenue-summary", query: HttpTransport.Query(("year", year)), ct: ct);
+
+    /// <summary>NF-e and NFC-e settings; <paramref name="check"/> <c>sefaz</c> asks the SEFAZ again.</summary>
+    public Task<Result<JsonElement>> GetNfeSettingsAsync(string id, string? check = null, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Get, $"/companies/{Uri.EscapeDataString(id)}/nfe-settings", query: HttpTransport.Query(("check", check)), ct: ct);
+
+    /// <summary>Saves the NF-e and NFC-e settings (<c>PUT /v1/companies/{id}/nfe-settings</c>).</summary>
+    public Task<Result<JsonElement>> UpdateNfeSettingsAsync(string id, object settings, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Put, $"/companies/{Uri.EscapeDataString(id)}/nfe-settings", body: settings, ct: ct);
 }

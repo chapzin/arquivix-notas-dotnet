@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using System.Text.Json;
 using Arquivix.Nfse.Transport;
 
 namespace Arquivix.Nfse;
@@ -121,4 +123,19 @@ public sealed class IntegrationOperationsResource
             HttpMethod.Post,
             $"/integrations/operations/{Uri.EscapeDataString(id)}/retry",
             ct: ct);
+
+    /// <summary>Operations waiting for an action (<c>GET /v1/integrations/operations</c>).</summary>
+    public Task<Result<IReadOnlyList<JsonElement>>> ListPendingAsync(string? environment = null, int? limit = null, CancellationToken ct = default)
+        => _http.RequestAsync<IReadOnlyList<JsonElement>>(HttpMethod.Get, "/integrations/operations", query: HttpTransport.Query(("environment", environment), ("limit", limit)), ct: ct);
+
+    public Task<Result<JsonElement>> GetAsync(string id, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Get, $"/integrations/operations/{Uri.EscapeDataString(id)}", ct: ct);
+
+    /// <summary>Ignores an operation; the reason is required.</summary>
+    public Task<Result<JsonElement>> IgnoreAsync(string id, string reason, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/integrations/operations/{Uri.EscapeDataString(id)}/ignore", body: new JsonObject { ["reason"] = reason }, ct: ct);
+
+    /// <summary>Resolves an operation with optional <c>customer</c>, <c>sendEmail</c> and <c>service</c>.</summary>
+    public Task<Result<JsonElement>> ResolveAsync(string id, object? body = null, CancellationToken ct = default)
+        => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/integrations/operations/{Uri.EscapeDataString(id)}/resolve", body: body ?? new JsonObject(), ct: ct);
 }

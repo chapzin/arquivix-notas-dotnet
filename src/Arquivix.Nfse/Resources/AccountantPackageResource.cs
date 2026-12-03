@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Arquivix.Nfse.Transport;
 
@@ -95,6 +96,18 @@ public sealed class DpsSequenceResource
             ct: ct);
 
     private static string Path(string companyId) => $"/companies/{Uri.EscapeDataString(companyId)}/dps-sequence";
+
+    /// <summary>Asks the government which DPS numbers are already used (<c>POST /v1/companies/{id}/dps-sequence/check</c>).</summary>
+    public Task<Result<DpsNumberingCheck>> CheckAsync(string companyId, CancellationToken ct = default)
+        => _http.RequestAsync<DpsNumberingCheck>(HttpMethod.Post, Path(companyId) + "/check", ct: ct);
+
+    /// <summary>Confirms the numbering after a check; <c>null</c> keeps the suggested number.</summary>
+    public Task<Result<DpsSequence>> ConfirmAsync(string companyId, long? lastNumber = null, CancellationToken ct = default)
+        => _http.RequestAsync<DpsSequence>(
+            HttpMethod.Post,
+            Path(companyId) + "/confirm",
+            body: lastNumber is null ? null : new JsonObject { ["lastNumber"] = lastNumber },
+            ct: ct);
 }
 
 /// <summary>The fiscal profile history of a company: list, upsert, approve.</summary>

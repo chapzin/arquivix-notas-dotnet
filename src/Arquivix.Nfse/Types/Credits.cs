@@ -27,7 +27,7 @@ public sealed record CreditPurchasePreview
 }
 
 /// <summary>
-/// A plan of the credit catalog. <see cref="Slug"/> is an open string: <c>free</c>, <c>self-hosted</c>,
+/// A plan of the credit catalog. <see cref="Slug"/> is an open string: <c>free</c>,
 /// <c>solo</c>, <c>equipe</c>, <c>empresa</c> or <c>escala</c> today; read the allowances from the plan.
 /// </summary>
 public sealed record CreditPlan

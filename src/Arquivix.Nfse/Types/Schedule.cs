@@ -105,6 +105,10 @@ public sealed record ScheduleListParams
     public string? Status { get; init; }
 
     public string? CompanyId { get; init; }
+
+    /// <summary><c>nfse</c> or <c>nfe</c>.</summary>
+    public string? Type { get; init; }
+
     public int? Limit { get; init; }
     public string? Cursor { get; init; }
 }

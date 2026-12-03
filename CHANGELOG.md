@@ -6,6 +6,25 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.4.0
+
+SDK for the API contract 0.4.0 (129 operations, vendored at `spec/openapi.json`).
+
+### Added
+
+- `Companies.RevenueSummaryAsync(id, year)` (`companies_revenueSummary`): revenue of the year against the MEI or Simples Nacional limit, typed as `RevenueSummary`.
+- NF-e and NFC-e (homologação): `Companies.GetNfeSettingsAsync/UpdateNfeSettingsAsync`, `Invoices.CreateNfeAsync`, `ValidateAsync`, `GetByExternalIdAsync`, `ResubmitAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventXmlAsync`, `PdfAsync(id, layout)`, `NumberingAsync`, `NumberGapsAsync`, `CreateInutilizationAsync`, `ListInutilizationsAsync`, `InutilizationXmlAsync`.
+- CT-e (homologação): `client.Cte` with readiness, create, list, iterate, get, resubmit, cancel, correct, discard, sync, events, event XML, PDF and XML.
+- `Certificates.ProcuradorAsync`, `DpsSequence.CheckAsync/ConfirmAsync`, `IntegrationOperations.ListPendingAsync/GetAsync/IgnoreAsync/ResolveAsync`.
+- New filters: `InvoiceListParams.Type/Origin`, `ScheduleListParams.Type`, `Schedules.ListRunsAsync(..., type)`, `ServiceFavorites.ListAsync(companyId, kind)`, `WebhookDeliveryListParams.InvoiceId/DocumentId/EventType/Status`.
+- `WebhookEvents.All` has the 50 events of the contract.
+- Preview: `client.ServiceCodes.SuggestAsync(q, companyId)` (`GET /service-codes/suggest`), outside the coverage table until it enters the published contract.
+- README.pt-BR.md; README install line fixed to `Arquivix.Nfse`.
+
+### Notes
+
+- NF-e and CT-e documents are returned as `JsonElement`; the small schemas are typed records.
+
 ## 0.3.0
 
 SDK for the API contract 0.3.0 (94 operations, vendored at `spec/openapi.json`; also at <https://notas.arquivix.com/openapi.json>).
@@ -13,7 +32,7 @@ SDK for the API contract 0.3.0 (94 operations, vendored at `spec/openapi.json`; 
 ### Breaking
 
 - `Invoices.CreateAsync` now returns `Result<InvoiceCreateResult>`: read `.Invoice` for an immediate invoice or `.Schedule` when `Options.Type` is `SCHEDULE` or `RECURRING` (the API answers a schedule, not an invoice).
-- Plan slugs are `free`, `self-hosted`, `solo`, `equipe`, `empresa`, `escala` (`developer`, `growth`, `scale`, `volume` are gone). Treat the slug as an open string.
+- Plan slugs are `free`, `solo`, `equipe`, `empresa`, `escala` (`developer`, `growth`, `scale`, `volume` are gone). Treat the slug as an open string.
 - `CreditBalance`: removed `TenantId`, `OverageUnits`, `OverageAmountCents`; added `PlanRemaining`, `AvulsoBalance`. `Balance` and `HardLimit` are `int`.
 - `BillingUsage`: removed `OverageUnits`, `OverageAmountCents`; added `AvulsoBalance`. `BillingSubscription` gained `StripePortalAvailable`, `StripeSubscription`, `PixSubscription`. `GET /billing/plan` answers `404 NO_PLAN_ASSIGNED` without a plan.
 - `CreditTransaction.Amount` is `int`; new `Metadata`.

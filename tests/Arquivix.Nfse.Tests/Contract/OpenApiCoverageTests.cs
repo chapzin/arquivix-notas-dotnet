@@ -106,7 +106,42 @@ public class OpenApiCoverageTests
         ["webhooks_create"] = ("Webhooks.CreateAsync", "POST /webhooks"),
         ["webhooks_delete"] = ("Webhooks.RemoveAsync", "DELETE /webhooks/{id}"),
         ["webhooks_list"] = ("Webhooks.ListAsync", "GET /webhooks"),
-        ["webhooks_test"] = ("Webhooks.TestAsync", "POST /webhooks/{id}/test")
+        ["webhooks_test"] = ("Webhooks.TestAsync", "POST /webhooks/{id}/test"),
+        ["certificates_procurador"] = ("Certificates.ProcuradorAsync", "GET /companies/{companyId}/certificates/procurador"),
+        ["companies_getNfeSettings"] = ("Companies.GetNfeSettingsAsync", "GET /companies/{id}/nfe-settings"),
+        ["companies_revenueSummary"] = ("Companies.RevenueSummaryAsync", "GET /companies/{id}/revenue-summary"),
+        ["companies_updateNfeSettings"] = ("Companies.UpdateNfeSettingsAsync", "PUT /companies/{id}/nfe-settings"),
+        ["cte_cancel"] = ("Cte.CancelAsync", "POST /cte/{id}/cancel"),
+        ["cte_correct"] = ("Cte.CorrectAsync", "POST /cte/{id}/correction"),
+        ["cte_create"] = ("Cte.CreateAsync", "POST /cte"),
+        ["cte_discard"] = ("Cte.DiscardAsync", "POST /cte/{id}/discard"),
+        ["cte_downloadEventXml"] = ("Cte.EventXmlAsync", "GET /cte/{id}/events/{eventId}/xml"),
+        ["cte_downloadPdf"] = ("Cte.PdfAsync", "GET /cte/{id}/pdf"),
+        ["cte_downloadXml"] = ("Cte.XmlAsync", "GET /cte/{id}/xml"),
+        ["cte_get"] = ("Cte.GetAsync", "GET /cte/{id}"),
+        ["cte_list"] = ("Cte.ListAsync", "GET /cte"),
+        ["cte_listEvents"] = ("Cte.EventsAsync", "GET /cte/{id}/events"),
+        ["cte_readiness"] = ("Cte.ReadinessAsync", "GET /cte/readiness"),
+        ["cte_resubmit"] = ("Cte.ResubmitAsync", "PUT /cte/{id}"),
+        ["cte_sync"] = ("Cte.SyncAsync", "POST /cte/{id}/sync"),
+        ["dpsSequence_check"] = ("DpsSequence.CheckAsync", "POST /companies/{id}/dps-sequence/check"),
+        ["dpsSequence_confirm"] = ("DpsSequence.ConfirmAsync", "POST /companies/{id}/dps-sequence/confirm"),
+        ["integrationOperations_get"] = ("IntegrationOperations.GetAsync", "GET /integrations/operations/{id}"),
+        ["integrationOperations_ignore"] = ("IntegrationOperations.IgnoreAsync", "POST /integrations/operations/{id}/ignore"),
+        ["integrationOperations_listPending"] = ("IntegrationOperations.ListPendingAsync", "GET /integrations/operations"),
+        ["integrationOperations_resolve"] = ("IntegrationOperations.ResolveAsync", "POST /integrations/operations/{id}/resolve"),
+        ["invoices_correct"] = ("Invoices.CorrectAsync", "POST /invoices/{id}/corrections"),
+        ["invoices_createInutilization"] = ("Invoices.CreateInutilizationAsync", "POST /invoices/inutilizations"),
+        ["invoices_discard"] = ("Invoices.DiscardAsync", "POST /invoices/{id}/discard"),
+        ["invoices_downloadEventXml"] = ("Invoices.EventXmlAsync", "GET /invoices/{id}/events/{eventId}/xml"),
+        ["invoices_downloadInutilizationXml"] = ("Invoices.InutilizationXmlAsync", "GET /invoices/inutilizations/{id}/xml"),
+        ["invoices_getByExternalId"] = ("Invoices.GetByExternalIdAsync", "GET /invoices/external/{externalId}"),
+        ["invoices_listInutilizations"] = ("Invoices.ListInutilizationsAsync", "GET /invoices/inutilizations"),
+        ["invoices_numberGaps"] = ("Invoices.NumberGapsAsync", "GET /invoices/number-gaps"),
+        ["invoices_numbering"] = ("Invoices.NumberingAsync", "GET /invoices/numbering"),
+        ["invoices_resubmit"] = ("Invoices.ResubmitAsync", "PUT /invoices/{id}"),
+        ["invoices_sync"] = ("Invoices.SyncAsync", "POST /invoices/{id}/sync"),
+        ["invoices_validate"] = ("Invoices.ValidateAsync", "POST /invoices/validate"),
     };
 
     private static Dictionary<string, string> LoadSpec(out string version)
@@ -133,10 +168,10 @@ public class OpenApiCoverageTests
     }
 
     [Fact]
-    public void The_vendored_contract_is_0_3_0()
+    public void The_vendored_contract_is_0_4_0()
     {
         LoadSpec(out var version);
-        Assert.Equal("0.3.0", version);
+        Assert.Equal("0.4.0", version);
         Assert.Equal(ArquivixClient.Version, version);
     }
 
@@ -147,7 +182,7 @@ public class OpenApiCoverageTests
 
         Assert.Empty(spec.Keys.Except(Implemented.Keys).OrderBy(x => x));
         Assert.Empty(Implemented.Keys.Except(spec.Keys).OrderBy(x => x));
-        Assert.Equal(94, spec.Count);
+        Assert.Equal(129, spec.Count);
     }
 
     [Fact]
