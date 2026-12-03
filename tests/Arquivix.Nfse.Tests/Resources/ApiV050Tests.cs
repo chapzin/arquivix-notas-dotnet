@@ -53,4 +53,41 @@ public class ApiV050Tests
         Assert.Equal(HttpMethod.Put, handler.Requests[1].Method);
         Assert.Equal("""{"dasMeiReminder":false}""", handler.Requests[1].Body);
     }
+
+    private static string RevenueSummaryJson(string regime, string faixa, string excess) =>
+        "{\"data\":{\"company_id\":\"c1\",\"year\":2026,\"regime\":\"" + regime + "\",\"faturado_ano\":102000," +
+        "\"por_mes\":[8500,8500,8500,8500,8500,8500,8500,8500,8500,8500,8500,8500],\"limite_vigente\":81000," +
+        "\"limite_regra\":\"MEI\",\"percentual_usado\":125.93,\"projecao_ano\":102000,\"faixa\":\"" + faixa + "\"," +
+        excess + ",\"top_clientes\":[],\"top_servicos\":[]}}";
+
+    [Fact]
+    public async Task Revenue_summary_of_a_MEI_above_the_limit_carries_the_excess()
+    {
+        const string efeito = "Acima de 20% do limite: a empresa deixa de ser MEI desde 1º de janeiro (LC 123/2006, art. 18-A, §7º, III).";
+        const string aviso = "Em 2025 o faturamento passou do limite do MEI: a empresa pode não ser mais MEI em 2026.";
+        var handler = TestHandler.Sequence(RevenueSummaryJson("MEI", "passou",
+            "\"excesso\":\"acima_20\",\"excesso_efeito\":\"" + efeito + "\",\"aviso_ano_anterior\":\"" + aviso + "\""));
+        using var client = TestClient.Create(handler);
+
+        var summary = (await client.Companies.RevenueSummaryAsync("c1", 2026)).Data!;
+
+        Assert.Equal("acima_20", summary.Excesso);
+        Assert.Equal(efeito, summary.ExcessoEfeito);
+        Assert.Equal(aviso, summary.AvisoAnoAnterior);
+    }
+
+    [Fact]
+    public async Task Revenue_summary_outside_the_MEI_has_no_excess()
+    {
+        var handler = TestHandler.Sequence(RevenueSummaryJson("Simples Nacional", "ok",
+            "\"excesso\":null,\"excesso_efeito\":null,\"aviso_ano_anterior\":null"));
+        using var client = TestClient.Create(handler);
+
+        var summary = (await client.Companies.RevenueSummaryAsync("c1")).Data!;
+
+        Assert.Equal("Simples Nacional", summary.Regime);
+        Assert.Null(summary.Excesso);
+        Assert.Null(summary.ExcessoEfeito);
+        Assert.Null(summary.AvisoAnoAnterior);
+    }
 }

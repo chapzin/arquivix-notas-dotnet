@@ -22,6 +22,18 @@ public sealed record RevenueSummary
     /// <summary><c>ok</c>, <c>atencao</c>, <c>passou</c> or <c>null</c>.</summary>
     [JsonPropertyName("faixa")] public string? Faixa { get; init; }
 
+    /// <summary>
+    /// <c>ate_20</c> or <c>acima_20</c> when a MEI went above its limit (LC 123/2006, art. 18-A, §7º);
+    /// <c>null</c> otherwise and outside the MEI.
+    /// </summary>
+    [JsonPropertyName("excesso")] public string? Excesso { get; init; }
+
+    /// <summary>What the excess means for the MEI, in Portuguese, with the provision; <c>null</c> without an excess.</summary>
+    [JsonPropertyName("excesso_efeito")] public string? ExcessoEfeito { get; init; }
+
+    /// <summary>MEI only: the previous year went above its own limit, so the company may no longer be MEI this year, in Portuguese.</summary>
+    [JsonPropertyName("aviso_ano_anterior")] public string? AvisoAnoAnterior { get; init; }
+
     [JsonPropertyName("top_clientes")] public IReadOnlyList<RevenueTopCustomer> TopClientes { get; init; } = Array.Empty<RevenueTopCustomer>();
     [JsonPropertyName("top_servicos")] public IReadOnlyList<RevenueTopService> TopServicos { get; init; } = Array.Empty<RevenueTopService>();
 }

@@ -30,6 +30,7 @@ var page = await client.Companies.ListAsync(limit: 10);
 var resumo = await client.Companies.RevenueSummaryAsync(companyId, year: 2026);
 if (resumo.IsSuccess)
     Console.WriteLine($"{resumo.Value.PercentualUsado}% ({resumo.Value.Faixa})");
+// resumo.Value.Excesso ("ate_20", "acima_20" ou null), ExcessoEfeito, AvisoAnoAnterior (MEI acima do limite; os três nulos fora do MEI)
 // FaturadoAno, LimiteVigente, ProjecaoAno, PorMes (12 meses), TopClientes, TopServicos
 ```
 

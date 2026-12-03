@@ -180,7 +180,7 @@ public class OpenApiCoverageTests
     public void The_vendored_contract_is_0_4_0()
     {
         LoadSpec(out var version);
-        Assert.Equal("0.4.0", version);
+        Assert.Equal("0.5.0", version);
     }
 
     [Fact]

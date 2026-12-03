@@ -196,6 +196,7 @@ The route allows 10 batches per minute per tenant (`429` with `Retry-After`).
 var resumo = await client.Companies.RevenueSummaryAsync(companyId, year: 2026);
 if (resumo.IsSuccess)
     Console.WriteLine($"{resumo.Value.PercentualUsado}% ({resumo.Value.Faixa})");
+// resumo.Value.Excesso ("ate_20", "acima_20" or null), ExcessoEfeito, AvisoAnoAnterior (MEI above the limit; all three null outside the MEI)
 // FaturadoAno, LimiteVigente, ProjecaoAno, PorMes (12 months), TopClientes, TopServicos
 ```
 
