@@ -222,4 +222,19 @@ public class CompanyExtrasTests
         await client.Companies.UpdateAsync("cmp_1", new CompanyUpdateParams { LegalName = "ACME LTDA" });
         Assert.Equal("""{"legalName":"ACME LTDA"}""", handler.Requests[1].Body);
     }
+
+    [Theory]
+    [InlineData("no_national_issuer")]
+    [InlineData("status_from_the_future")]
+    public async Task Company_keeps_new_and_unknown_agreement_status(string status)
+    {
+        var handler = TestHandler.Sequence(
+            "{\"data\":{\"id\":\"cmp_1\",\"setupGaps\":[],\"municipalityAgreement\":{\"status\":\"" + status
+            + "\",\"agreementType\":null,\"checkedAt\":\"2026-12-03T12:00:00.000Z\"}}}");
+        using var client = TestClient.Create(handler);
+
+        var got = await client.Companies.GetAsync("cmp_1");
+        Assert.Null(got.Error);
+        Assert.Equal(status, got.Data!.MunicipalityAgreement!.Status);
+    }
 }

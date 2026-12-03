@@ -113,7 +113,7 @@ public sealed record Company
 /// <summary>The municipality's adhesion to the national NFS-e system, as reported by the Receita.</summary>
 public sealed record MunicipalityAgreement
 {
-    /// <summary><c>not_checked</c>, <c>active</c>, <c>inactive</c>, <c>unknown</c> or <c>not_found</c>.</summary>
+    /// <summary><c>not_checked</c>, <c>active</c>, <c>inactive</c>, <c>no_national_issuer</c>, <c>unknown</c> or <c>not_found</c>; a status added later arrives as it came.</summary>
     public string Status { get; init; } = string.Empty;
 
     public string? AgreementType { get; init; }
