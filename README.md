@@ -252,7 +252,7 @@ Invalid values answer `422` with `PaymentReminderErrorCodes.DaysInvalid` or `Pay
 
 ### Push devices and notification preferences
 
-For the mobile app: they need a person's session. An API key gets `403 USER_REQUIRED` (`PushErrorCodes.UserRequired`).
+For the mobile app: they need a person's session. An API key gets `403 ERROR_USER_REQUIRED` (`PushErrorCodes.UserRequired`).
 
 ```csharp
 var device = (await client.Devices.RegisterAsync(new RegisterDeviceParams(fcmToken, DevicePlatforms.Android))).Data!;
@@ -262,7 +262,7 @@ await client.Devices.DeleteAsync(device.Id);
 
 ### Imported NFS-e (read only)
 
-NFS-e not issued by Arquivix Notas, imported from the national portal. They never use credits and cannot be cancelled or replaced here (`409 EXTERNAL_INVOICE_READ_ONLY`). `direction` is `issued` or `received`.
+NFS-e not issued by Arquivix Notas, imported from the national portal. They never use credits and cannot be cancelled or replaced here (`409 ERROR_EXTERNAL_INVOICE_READ_ONLY`). `direction` is `issued` or `received`.
 
 ```csharp
 await foreach (var item in client.ExternalInvoices.IterateAsync(companyId: companyId, direction: "issued", year: 2026))

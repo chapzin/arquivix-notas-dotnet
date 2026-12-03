@@ -38,7 +38,7 @@ public class ApiV060Tests
     public async Task Payment_reminder_invalid_days_is_an_error_result()
     {
         var handler = TestHandler.RespondJson(
-            """{"statusCode":422,"code":"PAYMENT_REMINDER_DAYS_INVALID","message":"1 a 30"}""",
+            """{"statusCode":422,"code":"ERROR_PAYMENT_REMINDER_DAYS_INVALID","message":"1 a 30"}""",
             HttpStatusCode.UnprocessableEntity);
         using var client = TestClient.Create(handler);
 
@@ -70,7 +70,7 @@ public class ApiV060Tests
     public async Task Devices_with_an_api_key_is_user_required()
     {
         var handler = TestHandler.RespondJson(
-            """{"statusCode":403,"code":"USER_REQUIRED","message":"sessão de pessoa"}""",
+            """{"statusCode":403,"code":"ERROR_USER_REQUIRED","message":"sessão de pessoa"}""",
             HttpStatusCode.Forbidden);
         using var client = TestClient.Create(handler);
 
@@ -123,7 +123,7 @@ public class ApiV060Tests
     public async Task Cancelling_an_external_invoice_is_read_only()
     {
         var handler = TestHandler.RespondJson(
-            """{"statusCode":409,"code":"EXTERNAL_INVOICE_READ_ONLY","message":"somente leitura"}""",
+            """{"statusCode":409,"code":"ERROR_EXTERNAL_INVOICE_READ_ONLY","message":"somente leitura"}""",
             HttpStatusCode.Conflict);
         using var client = TestClient.Create(handler);
 

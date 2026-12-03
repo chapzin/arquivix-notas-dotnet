@@ -13,11 +13,11 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 ### Added
 
 - Payment reminder: `Companies.GetPaymentReminderAsync|SetPaymentReminderAsync` (`/companies/{id}/payment-reminder`), `PaymentReminder`, `SetPaymentReminderParams` (`ReplyTo = null` sends an explicit null).
-- Push: `Devices.RegisterAsync|DeleteAsync` (`/devices`) and `NotificationPreferences.GetAsync|UpdateAsync` (`/notification-preferences`). They need a person's session; an API key gets `403 USER_REQUIRED`.
+- Push: `Devices.RegisterAsync|DeleteAsync` (`/devices`) and `NotificationPreferences.GetAsync|UpdateAsync` (`/notification-preferences`). They need a person's session; an API key gets `403 ERROR_USER_REQUIRED`.
 - Imported NFS-e, read only: `ExternalInvoices.ListAsync|IterateAsync|GetAsync` (`/external-invoices`, filters `companyId`, `direction`, `year`), `ExternalInvoice`.
 - `Invoices.OverviewAsync(period, source)` and `InvoiceOverview.Source`.
 - `Companies.RevenueSummaryAsync(id, year, origem)`, `RevenueSummary.Origem|FaturadoPorOrigem`.
-- `PaymentReminderErrorCodes`, `PushErrorCodes`, `ExternalInvoiceErrorCodes`: `PAYMENT_REMINDER_DAYS_INVALID`, `PAYMENT_REMINDER_REPLY_TO_INVALID`, `DEVICE_NOT_FOUND`, `USER_REQUIRED`, `EXTERNAL_INVOICE_READ_ONLY`.
+- `PaymentReminderErrorCodes`, `PushErrorCodes`, `ExternalInvoiceErrorCodes`: `ERROR_PAYMENT_REMINDER_DAYS_INVALID`, `ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`, `ERROR_DEVICE_NOT_FOUND`, `ERROR_USER_REQUIRED`, `ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
 ### Changed
 

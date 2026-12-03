@@ -86,7 +86,7 @@ Valor inválido responde `422` com `PaymentReminderErrorCodes.DaysInvalid` ou `P
 
 ## Push e preferências de notificação
 
-Para o app do celular: exigem sessão de pessoa. Chave de API recebe `403 USER_REQUIRED` (`PushErrorCodes.UserRequired`).
+Para o app do celular: exigem sessão de pessoa. Chave de API recebe `403 ERROR_USER_REQUIRED` (`PushErrorCodes.UserRequired`).
 
 ```csharp
 var aparelho = (await client.Devices.RegisterAsync(new RegisterDeviceParams(tokenFcm, DevicePlatforms.Android))).Data!;
@@ -96,7 +96,7 @@ await client.Devices.DeleteAsync(aparelho.Id);
 
 ## NFS-e importadas (somente leitura)
 
-NFS-e que o Arquivix Notas não emitiu, importadas do portal nacional. Não gastam crédito e não podem ser canceladas nem substituídas aqui (`409 EXTERNAL_INVOICE_READ_ONLY`). `direction` é `issued` (emitidas) ou `received` (recebidas).
+NFS-e que o Arquivix Notas não emitiu, importadas do portal nacional. Não gastam crédito e não podem ser canceladas nem substituídas aqui (`409 ERROR_EXTERNAL_INVOICE_READ_ONLY`). `direction` é `issued` (emitidas) ou `received` (recebidas).
 
 ```csharp
 await foreach (var item in client.ExternalInvoices.IterateAsync(companyId: empresaId, direction: "issued", year: 2026))

@@ -2,7 +2,7 @@ using Arquivix.Nfse.Transport;
 
 namespace Arquivix.Nfse;
 
-/// <summary>Push devices of the signed-in person. Needs a person's session: an API key answers <c>403 USER_REQUIRED</c>.</summary>
+/// <summary>Push devices of the signed-in person. Needs a person's session: an API key answers <c>403 ERROR_USER_REQUIRED</c>.</summary>
 public sealed class DevicesResource
 {
     private readonly HttpTransport _http;
@@ -13,12 +13,12 @@ public sealed class DevicesResource
     public Task<Result<Device>> RegisterAsync(RegisterDeviceParams parameters, CancellationToken ct = default)
         => _http.RequestAsync<Device>(HttpMethod.Post, "/devices", body: parameters, ct: ct);
 
-    /// <summary>Forgets a device (<c>DELETE /v1/devices/{id}</c>); unknown answers <c>404 DEVICE_NOT_FOUND</c>.</summary>
+    /// <summary>Forgets a device (<c>DELETE /v1/devices/{id}</c>); unknown answers <c>404 ERROR_DEVICE_NOT_FOUND</c>.</summary>
     public Task<Result<DeviceDeleteResult>> DeleteAsync(string id, CancellationToken ct = default)
         => _http.RequestAsync<DeviceDeleteResult>(HttpMethod.Delete, $"/devices/{Uri.EscapeDataString(id)}", ct: ct);
 }
 
-/// <summary>Push preferences of the signed-in person. Needs a person's session: an API key answers <c>403 USER_REQUIRED</c>.</summary>
+/// <summary>Push preferences of the signed-in person. Needs a person's session: an API key answers <c>403 ERROR_USER_REQUIRED</c>.</summary>
 public sealed class NotificationPreferencesResource
 {
     private readonly HttpTransport _http;

@@ -52,23 +52,23 @@ public sealed record SetPaymentReminderParams
 /// <summary>Error codes of the payment reminder.</summary>
 public static class PaymentReminderErrorCodes
 {
-    public const string DaysInvalid = "PAYMENT_REMINDER_DAYS_INVALID";
-    public const string ReplyToInvalid = "PAYMENT_REMINDER_REPLY_TO_INVALID";
+    public const string DaysInvalid = "ERROR_PAYMENT_REMINDER_DAYS_INVALID";
+    public const string ReplyToInvalid = "ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID";
 }
 
 /// <summary>Error codes of the push devices and notification preferences.</summary>
 public static class PushErrorCodes
 {
-    public const string DeviceNotFound = "DEVICE_NOT_FOUND";
+    public const string DeviceNotFound = "ERROR_DEVICE_NOT_FOUND";
 
     /// <summary>The route needs a person's session; an API key cannot use it.</summary>
-    public const string UserRequired = "USER_REQUIRED";
+    public const string UserRequired = "ERROR_USER_REQUIRED";
 }
 
 /// <summary>Error codes of the imported NFS-e.</summary>
 public static class ExternalInvoiceErrorCodes
 {
-    public const string ReadOnly = "EXTERNAL_INVOICE_READ_ONLY";
+    public const string ReadOnly = "ERROR_EXTERNAL_INVOICE_READ_ONLY";
 }
 
 /// <summary>Platforms accepted by <c>POST /v1/devices</c>.</summary>
@@ -115,7 +115,7 @@ public sealed record NotificationPreferences
 /// An NFS-e Arquivix Notas did not issue, imported read only from the national portal. <see cref="Direction"/> is
 /// <c>issued</c> (the company is the provider) or <c>received</c> (the taker; <see cref="Notice"/> says it does not
 /// count in the revenue). It never uses credits and cannot be cancelled or replaced here
-/// (<c>409 EXTERNAL_INVOICE_READ_ONLY</c>).
+/// (<c>409 ERROR_EXTERNAL_INVOICE_READ_ONLY</c>).
 /// </summary>
 public sealed record ExternalInvoice
 {
