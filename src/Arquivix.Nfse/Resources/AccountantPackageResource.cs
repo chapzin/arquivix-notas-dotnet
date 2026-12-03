@@ -59,7 +59,7 @@ public sealed class InvoicePackageResource
     /// <summary>
     /// Downloads the package of a month (<c>YYYY-MM</c>) as a ZIP with <c>xml/</c>, <c>pdf/</c> and <c>resumo.csv</c>
     /// (<c>GET .../invoice-package</c>). <paramref name="include"/> is a comma-separated list of parts
-    /// (<c>xml</c>, <c>pdf</c>); both by default. A package over the limit answers <c>PACKAGE_TOO_LARGE</c>.
+    /// (<c>xml</c>, <c>pdf</c>); both by default. A package over the limit answers <c>ERROR_PACKAGE_TOO_LARGE</c>.
     /// </summary>
     public Task<Result<DownloadedFile>> DownloadAsync(
         string companyId,

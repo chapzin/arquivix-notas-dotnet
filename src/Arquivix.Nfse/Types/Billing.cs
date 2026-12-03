@@ -108,7 +108,7 @@ public sealed record BillingUsage
 
 /// <summary>
 /// Response of <c>GET /v1/billing/plan</c>. A workspace without a plan answers
-/// <c>404</c> with <c>Code == "NO_PLAN_ASSIGNED"</c> (see <see cref="BillingErrorCodes"/>).
+/// <c>404</c> with <c>Code == "ERROR_NO_PLAN_ASSIGNED"</c> (see <see cref="BillingErrorCodes"/>).
 /// </summary>
 public sealed record BillingPlanResponse
 {
@@ -136,9 +136,9 @@ public sealed record QuotaStatus
     public string? Reason { get; init; }
 }
 
-/// <summary>Error codes of the billing routes (they have no <c>ERROR_</c> prefix).</summary>
+/// <summary>Error codes of the billing routes (the API answers them with the <c>ERROR_</c> prefix).</summary>
 public static class BillingErrorCodes
 {
     /// <summary><c>GET /v1/billing/plan</c> for a workspace that has no plan.</summary>
-    public const string NoPlanAssigned = "NO_PLAN_ASSIGNED";
+    public const string NoPlanAssigned = "ERROR_NO_PLAN_ASSIGNED";
 }

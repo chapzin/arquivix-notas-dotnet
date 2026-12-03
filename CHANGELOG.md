@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- `BillingErrorCodes.NoPlanAssigned`, `CompanyErrorCodes.DpsNumberBelowCurrent` and `ImportErrorCodes.PackageTooLarge` now hold the code the API answers, with the `ERROR_` prefix (`ERROR_NO_PLAN_ASSIGNED`, `ERROR_DPS_NUMBER_BELOW_CURRENT`, `ERROR_PACKAGE_TOO_LARGE`); comparing `Error.Code` with the old values never matched.
+- Docs and XML comments cite error codes with the `ERROR_` prefix.
+
 ### Docs
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
@@ -68,7 +73,7 @@ SDK for the API contract 0.3.0 (94 operations, vendored at `spec/openapi.json`; 
 - `Invoices.CreateAsync` now returns `Result<InvoiceCreateResult>`: read `.Invoice` for an immediate invoice or `.Schedule` when `Options.Type` is `SCHEDULE` or `RECURRING` (the API answers a schedule, not an invoice).
 - Plan slugs are `free`, `solo`, `equipe`, `empresa`, `escala` (`developer`, `growth`, `scale`, `volume` are gone). Treat the slug as an open string.
 - `CreditBalance`: removed `TenantId`, `OverageUnits`, `OverageAmountCents`; added `PlanRemaining`, `AvulsoBalance`. `Balance` and `HardLimit` are `int`.
-- `BillingUsage`: removed `OverageUnits`, `OverageAmountCents`; added `AvulsoBalance`. `BillingSubscription` gained `StripePortalAvailable`, `StripeSubscription`, `PixSubscription`. `GET /billing/plan` answers `404 NO_PLAN_ASSIGNED` without a plan.
+- `BillingUsage`: removed `OverageUnits`, `OverageAmountCents`; added `AvulsoBalance`. `BillingSubscription` gained `StripePortalAvailable`, `StripeSubscription`, `PixSubscription`. `GET /billing/plan` answers `404 ERROR_NO_PLAN_ASSIGNED` without a plan.
 - `CreditTransaction.Amount` is `int`; new `Metadata`.
 - `InvoiceCustomerInput.TaxId` is optional (use `Foreign` for a customer outside Brazil).
 - `WebhookTestResult` is now `{ Sent, Error, StatusCode }`; `WebhookDelivery.ResponseBody` is a `string`.

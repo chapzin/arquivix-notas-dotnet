@@ -130,8 +130,8 @@ public sealed record ImportRowListParams
     public string? Cursor { get; init; }
 }
 
-/// <summary>Error codes of the import routes that have no <c>ERROR_</c> prefix.</summary>
+/// <summary>Error codes of the import routes (with the <c>ERROR_</c> prefix the API answers).</summary>
 public static class ImportErrorCodes
 {
-    public const string PackageTooLarge = "PACKAGE_TOO_LARGE";
+    public const string PackageTooLarge = "ERROR_PACKAGE_TOO_LARGE";
 }

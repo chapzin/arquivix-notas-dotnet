@@ -64,8 +64,8 @@ public sealed class CnpjResource
     internal CnpjResource(HttpTransport http) => _http = http;
 
     /// <summary>
-    /// Looks up the registration data of a CNPJ (<c>GET /v1/cnpj/{cnpj}</c>). Errors: <c>CNPJ_INVALID</c> and
-    /// <c>CNPJ_LOOKUP_UNAVAILABLE</c>.
+    /// Looks up the registration data of a CNPJ (<c>GET /v1/cnpj/{cnpj}</c>). Errors: <c>ERROR_CNPJ_INVALID</c> and
+    /// <c>ERROR_CNPJ_LOOKUP_UNAVAILABLE</c>.
     /// </summary>
     public Task<Result<CnpjProfile>> LookupAsync(string cnpj, CancellationToken ct = default)
         => _http.RequestAsync<CnpjProfile>(HttpMethod.Get, $"/cnpj/{Uri.EscapeDataString(cnpj)}", ct: ct);

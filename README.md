@@ -248,7 +248,7 @@ await client.Companies.SetPaymentReminderAsync(companyId, new SetPaymentReminder
 var reminder = (await client.Companies.GetPaymentReminderAsync(companyId)).Data!; // MaxReminders == 2
 ```
 
-Invalid values answer `422` with `PaymentReminderErrorCodes.DaysInvalid` or `PaymentReminderReplyToInvalid`.
+Invalid values answer `422` with `PaymentReminderErrorCodes.DaysInvalid` or `PaymentReminderErrorCodes.ReplyToInvalid`.
 
 ### Push devices and notification preferences
 

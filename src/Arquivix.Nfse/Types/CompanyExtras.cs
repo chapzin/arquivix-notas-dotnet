@@ -69,11 +69,11 @@ public sealed record DpsSequence
     public string Series { get; init; } = string.Empty;
 }
 
-/// <summary>Error codes of the company routes that have no <c>ERROR_</c> prefix.</summary>
+/// <summary>Error codes of the company routes (with the <c>ERROR_</c> prefix the API answers).</summary>
 public static class CompanyErrorCodes
 {
     /// <summary><c>DpsSequence.SetAsync</c> with a number below the current one.</summary>
-    public const string DpsNumberBelowCurrent = "DPS_NUMBER_BELOW_CURRENT";
+    public const string DpsNumberBelowCurrent = "ERROR_DPS_NUMBER_BELOW_CURRENT";
 }
 
 /// <summary>A fiscal profile validity period of a company.</summary>

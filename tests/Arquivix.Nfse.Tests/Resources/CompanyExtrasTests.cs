@@ -74,13 +74,13 @@ public class CompanyExtrasTests
     public async Task InvoicePackage_too_large_is_an_error_result()
     {
         var handler = TestHandler.RespondJson(
-            """{"statusCode":422,"code":"PACKAGE_TOO_LARGE","message":"too many","requestId":"r"}""",
+            """{"statusCode":422,"code":"ERROR_PACKAGE_TOO_LARGE","message":"too many","requestId":"r"}""",
             HttpStatusCode.UnprocessableEntity);
         using var client = TestClient.Create(handler);
 
         var result = await client.InvoicePackage.DownloadAsync("cmp_1", "2026-10");
 
-        Assert.Equal("PACKAGE_TOO_LARGE", result.Error!.Code);
+        Assert.Equal(ImportErrorCodes.PackageTooLarge, result.Error!.Code);
         Assert.Equal(422, result.Error.Status);
     }
 
@@ -107,7 +107,7 @@ public class CompanyExtrasTests
     public async Task DpsSequence_set_below_current_keeps_the_error_code()
     {
         var handler = TestHandler.RespondJson(
-            """{"statusCode":422,"code":"DPS_NUMBER_BELOW_CURRENT","message":"below","requestId":"r"}""",
+            """{"statusCode":422,"code":"ERROR_DPS_NUMBER_BELOW_CURRENT","message":"below","requestId":"r"}""",
             HttpStatusCode.UnprocessableEntity);
         using var client = TestClient.Create(handler);
 

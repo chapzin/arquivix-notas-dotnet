@@ -201,7 +201,7 @@ public class CreditsWebhooksV3Tests
     public async Task Billing_plan_without_a_plan_is_a_no_plan_assigned_error()
     {
         var handler = TestHandler.RespondJson(
-            """{"statusCode":404,"code":"NO_PLAN_ASSIGNED","message":"no plan","requestId":"r"}""",
+            """{"statusCode":404,"code":"ERROR_NO_PLAN_ASSIGNED","message":"no plan","requestId":"r"}""",
             HttpStatusCode.NotFound);
         using var client = TestClient.Create(handler);
 
