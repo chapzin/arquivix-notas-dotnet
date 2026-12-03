@@ -154,7 +154,7 @@ public class ApiV060Tests
     public async Task Revenue_summary_by_origin()
     {
         var handler = TestHandler.Sequence(
-            """{"data":{"company_id":"c1","year":2026,"regime":"MEI","faturado_ano":1000,"por_mes":[0,0,0,0,0,0,0,0,0,0,0,1000],"origem":"externa","faturado_por_origem":{"arquivix":4000,"externa":1000},"top_clientes":[]}}""");
+            """{"data":{"company_id":"c1","year":2026,"regime":"MEI","faturado_ano":1000,"por_mes":[0,0,0,0,0,0,0,0,0,0,0,1000],"origem":"externa","limite_base":"producao","faturado_por_origem":{"arquivix":4000,"externa":1000},"top_clientes":[]}}""");
         using var client = TestClient.Create(handler);
 
         var summary = (await client.Companies.RevenueSummaryAsync("c1", 2026, "externa")).Data!;
@@ -162,5 +162,19 @@ public class ApiV060Tests
         Assert.Equal("externa", summary.Origem);
         Assert.Equal(4000m, summary.FaturadoPorOrigem!.Arquivix);
         Assert.Equal(1000m, summary.FaturadoPorOrigem.Externa);
+        Assert.Equal("producao", summary.LimiteBase);
+    }
+
+    [Fact]
+    public async Task Explained_error_with_the_screen_to_fix()
+    {
+        var handler = TestHandler.Sequence(
+            """{"data":{"id":"i1","status":"rejected","explainedError":{"codigo":"E0014","mensagem_leiga":"Número já usado","campo":"numeracao","tela":"empresa.numeracao","onde_corrigir":"Na página da empresa, em Numeração","acao":"falar_com_suporte","reconhecido":true,"mensagem_original":null}}}""");
+        using var client = TestClient.Create(handler);
+
+        var error = (await client.Invoices.GetAsync("i1")).Data!.ExplainedError!;
+        Assert.Equal("empresa.numeracao", error.Tela);
+        Assert.Equal("Na página da empresa, em Numeração", error.OndeCorrigir);
+        Assert.Equal("falar_com_suporte", error.Acao);
     }
 }

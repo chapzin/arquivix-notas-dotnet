@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `RevenueSummary.LimiteBase` (`producao`): the limit fields count only production (`live`) notes.
+- `ExplainedError.Tela` (panel screen to fix it) and `ExplainedError.OndeCorrigir`; `Acao` may be `falar_com_suporte`.
+
 ### Fixed
 
 - `BillingErrorCodes.NoPlanAssigned`, `CompanyErrorCodes.DpsNumberBelowCurrent` and `ImportErrorCodes.PackageTooLarge` now hold the code the API answers, with the `ERROR_` prefix (`ERROR_NO_PLAN_ASSIGNED`, `ERROR_DPS_NUMBER_BELOW_CURRENT`, `ERROR_PACKAGE_TOO_LARGE`); comparing `Error.Code` with the old values never matched.

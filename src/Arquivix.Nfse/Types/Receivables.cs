@@ -48,13 +48,23 @@ public sealed record EmailPreferences(bool DasMeiReminder);
 
 /// <summary>
 /// The last error of a note in plain Portuguese. <see cref="Acao"/> is <c>corrigir_campo</c>, <c>tentar_depois</c>,
-/// <c>falar_com_contador</c> or <c>cadastrar_na_prefeitura</c>.
+/// <c>falar_com_contador</c>, <c>cadastrar_na_prefeitura</c> or <c>falar_com_suporte</c>.
 /// </summary>
 public sealed record ExplainedError
 {
     [JsonPropertyName("codigo")] public string Codigo { get; init; } = string.Empty;
     [JsonPropertyName("mensagem_leiga")] public string MensagemLeiga { get; init; } = string.Empty;
     [JsonPropertyName("campo")] public string? Campo { get; init; }
+
+    /// <summary>
+    /// Panel screen where the field is fixed: <c>nota.cliente</c>, <c>nota.servico</c>, <c>nota.data</c>,
+    /// <c>empresa</c>, <c>empresa.numeracao</c>, <c>empresa.certificado</c> or null.
+    /// </summary>
+    [JsonPropertyName("tela")] public string? Tela { get; init; }
+
+    /// <summary>Where to fix it, in plain Portuguese, or null.</summary>
+    [JsonPropertyName("onde_corrigir")] public string? OndeCorrigir { get; init; }
+
     [JsonPropertyName("acao")] public string Acao { get; init; } = string.Empty;
     [JsonPropertyName("reconhecido")] public bool Reconhecido { get; init; }
     [JsonPropertyName("mensagem_original")] public string? MensagemOriginal { get; init; }

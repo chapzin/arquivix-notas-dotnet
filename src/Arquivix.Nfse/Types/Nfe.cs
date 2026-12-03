@@ -40,6 +40,12 @@ public sealed record RevenueSummary
     /// <summary>Year total per origin (notes issued here and NFS-e imported from the national portal).</summary>
     [JsonPropertyName("faturado_por_origem")] public RevenueByOrigin? FaturadoPorOrigem { get; init; }
 
+    /// <summary>
+    /// <c>producao</c>: the limit fields count only production (<c>live</c>) notes; with a test key they come from
+    /// the production company with the same CNPJ, or count 0.
+    /// </summary>
+    [JsonPropertyName("limite_base")] public string? LimiteBase { get; init; }
+
     [JsonPropertyName("top_clientes")] public IReadOnlyList<RevenueTopCustomer> TopClientes { get; init; } = Array.Empty<RevenueTopCustomer>();
     [JsonPropertyName("top_servicos")] public IReadOnlyList<RevenueTopService> TopServicos { get; init; } = Array.Empty<RevenueTopService>();
 }
