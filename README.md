@@ -8,7 +8,7 @@
 - **Webhook signature check** in constant time.
 - **No package dependencies**: `HttpClient` and `System.Text.Json` come with .NET. Library only, no CLI.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.6.0, 146 operations) is at <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.7.0, 147 operations) is at <https://notas.arquivix.com/openapi.json>.
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
@@ -234,6 +234,14 @@ var pix = (await client.Invoices.PixAsync(invoiceId)).Data!; // pix.CopiaECola, 
 await client.Invoices.MarkPaidAsync(invoiceId); // PaidAt; UnmarkPaidAsync undoes it
 ```
 
+When the amount the customer pays is in doubt, the note goes without a Pix and `unavailable` says why (`code`, `message`). Each NFS-e may carry a due date and its own reminder (a null reminder follows the company setting; a null due date removes it), and the list filters what is still to receive (`payment`: `receivable`, `viewed`, `paid`; the overview counts `receivable`).
+
+```csharp
+if (pix.Unavailable is not null) Console.WriteLine(pix.Unavailable.Message); // e.g. ISS_WITHHELD_WITHOUT_AMOUNT
+await client.Invoices.SetPaymentTermsAsync(invoiceId, "2026-12-20", null); // due date; reminder follows the company
+var receivable = await client.Invoices.ListAsync(new InvoiceListParams { Payment = "receivable" });
+```
+
 ### E-mail preferences
 
 ```csharp
@@ -366,7 +374,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | --- | --- |
 | `client.Companies` | `CreateAsync`, `GetAsync`, `UpdateAsync`, `RemoveAsync`, `ListAsync`, `IterateAsync`, `RevenueSummaryAsync`, `GetNfeSettingsAsync`, `UpdateNfeSettingsAsync`, `GetPixKeyAsync`, `SetPixKeyAsync`, `DeletePixKeyAsync` |
 | `client.Certificates` | `UploadAsync`, `ListAsync`, `RemoveAsync`, `ProcuradorAsync` |
-| `client.Invoices` | `CreateAsync`, `CreateBatchAsync`, `CalculateAsync`, `GetAsync`, `ListAsync`, `IterateAsync`, `EventsAsync`, `PdfAsync`, `XmlAsync`, `DownloadUrlAsync`, `SendEmailAsync`, `CancelAsync`, `SubstituteAsync`, `OverviewAsync`, `ReviewAsync`, `CreateNfeAsync`, `ValidateAsync`, `GetByExternalIdAsync`, `ResubmitAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventXmlAsync`, `NumberingAsync`, `NumberGapsAsync`, `CreateInutilizationAsync`, `ListInutilizationsAsync`, `InutilizationXmlAsync`, `PixAsync`, `MarkPaidAsync`, `UnmarkPaidAsync` |
+| `client.Invoices` | `CreateAsync`, `CreateBatchAsync`, `CalculateAsync`, `GetAsync`, `ListAsync`, `IterateAsync`, `EventsAsync`, `PdfAsync`, `XmlAsync`, `DownloadUrlAsync`, `SendEmailAsync`, `CancelAsync`, `SubstituteAsync`, `OverviewAsync`, `ReviewAsync`, `CreateNfeAsync`, `ValidateAsync`, `GetByExternalIdAsync`, `ResubmitAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventXmlAsync`, `NumberingAsync`, `NumberGapsAsync`, `CreateInutilizationAsync`, `ListInutilizationsAsync`, `InutilizationXmlAsync`, `PixAsync`, `MarkPaidAsync`, `UnmarkPaidAsync`, `SetPaymentTermsAsync` |
 | `client.Cte` | `ReadinessAsync`, `CreateAsync`, `ListAsync`, `IterateAsync`, `GetAsync`, `ResubmitAsync`, `CancelAsync`, `CorrectAsync`, `DiscardAsync`, `SyncAsync`, `EventsAsync`, `EventXmlAsync`, `PdfAsync`, `XmlAsync` |
 | `client.Customers` | `SearchAsync`, `IterateAsync`, `GetAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.Cnpj` | `LookupAsync` |
@@ -393,7 +401,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Plans` | `ListAsync`, `GetAsync` (public prices, no key needed), `QuoteAsync` (not in the contract) |
 | `client.Health` | `LiveAsync`, `ReadyAsync` |
 
-All 146 operations of the contract 0.6.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
+All 147 operations of the contract 0.7.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK.
 

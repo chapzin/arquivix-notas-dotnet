@@ -1,21 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-04)
+
+Follows the public API contract of `spec/openapi.json` (147 operations; `info.version` 0.7.0). Every change is additive.
 
 ### Added
 
+- Due date and reminder per NFS-e: `Invoices.SetPaymentTermsAsync(id, dueDate, reminder)` returns the `Invoice`; codes in `PaymentTermsErrorCodes` (`PUT /invoices/{id}/payment-terms`, body `{dueDate, reminder}`, both required and nullable: null removes the date or follows the company reminder). Errors `409 ERROR_INVOICE_NOT_PAYABLE` and `422 ERROR_PAYMENT_DUE_DATE_INVALID`.
+- `Invoice.PaymentDueDate` (YYYY-MM-DD) and `Invoice.PaymentReminder` (true, false or null).
+- `InvoiceListParams.Payment` (`receivable`, `viewed`, `paid`; NFS-e only) and `InvoiceOverviewCounts.Receivable`.
+- `InvoicePix.Unavailable` (`InvoicePixUnavailable`: `Code`, `Message`): why a note goes without a Pix when the amount the customer pays is in doubt.
+- INSS withholding of the service tax profiles (Simples Nacional Anexo IV): `InssWithholding`, `InssWithholdingService` and `InssWithholdingWaiver` on `ServiceTaxProfile` and on the create and update params.
 - `RevenueSummary.ProximoDas` (`RevenueNextDas?`): the next DAS-MEI of a MEI (`Vencimento` YYYY-MM-DD, `Competencia` YYYY-MM, `AdiadoPor` `sábado` | `domingo` | `feriado nacional` | null). Null outside the MEI.
+- `RevenueSummary.LimiteBase` (`producao`): the limit fields count only production (`live`) notes.
+- `ExplainedError.Tela` (panel screen to fix it) and `ExplainedError.OndeCorrigir`; `Acao` may be `falar_com_suporte`.
 
 ### Changed
 
-- The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `spec/CHANGELOG.md` and `spec/README.md` were added.
-
-## Unreleased
-
-### Added
-
-- `RevenueSummary.LimiteBase` (`producao`): the limit fields count only production (`live`) notes.
-- `ExplainedError.Tela` (panel screen to fix it) and `ExplainedError.OndeCorrigir`; `Acao` may be `falar_com_suporte`.
+- The vendored contract follows the API again (`info.version` 0.7.0, 147 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `spec/CHANGELOG.md` and `spec/README.md` were added.
 
 ### Fixed
 
