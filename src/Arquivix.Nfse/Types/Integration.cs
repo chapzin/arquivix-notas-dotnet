@@ -51,6 +51,12 @@ public sealed record IntegrationConnection
     public string WebhookUrl { get; init; } = string.Empty;
 
     public string CreatedAt { get; init; } = string.Empty;
+
+    /// <summary><c>true</c>: each paid sale issues an invoice. <c>false</c>: a payment only marks as paid the invoice already issued.</summary>
+    public bool IssueOnPayment { get; init; }
+
+    /// <summary>Last 4 characters of each secret you gave, by field; null when shorter than 12. A secret is never returned whole.</summary>
+    public IReadOnlyDictionary<string, string?> CredentialHints { get; init; } = new Dictionary<string, string?>();
 }
 
 /// <summary>A just-created connection with the secrets generated for it (shown once).</summary>
@@ -82,6 +88,9 @@ public sealed record IntegrationConnectionCreateParams
 
     /// <summary>Only events from this moment on are invoiced.</summary>
     public string? ActiveFrom { get; init; }
+
+    /// <summary><c>true</c> issues an invoice per paid sale; in live it answers 409 <c>ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED</c> (coming soon).</summary>
+    public bool? IssueOnPayment { get; init; }
 }
 
 /// <summary>Which products of the provider issue which service, and with which options.</summary>
@@ -153,6 +162,66 @@ public sealed record IntegrationOperation
     public string? PaidAt { get; init; }
     public string CreatedAt { get; init; } = string.Empty;
     public string UpdatedAt { get; init; } = string.Empty;
+
+    /// <summary>
+    /// For a payment that marks an invoice as paid: <c>matched</c>, <c>already_paid</c>, <c>ambiguous</c>,
+    /// <c>unmatched</c> or <c>undone</c> (an open string); null for a sale that issues.
+    /// </summary>
+    public string? PaymentMatch { get; init; }
+
+    /// <summary>The invoice this payment marked as paid.</summary>
+    public string? PaidInvoiceId { get; init; }
+}
+
+/// <summary>An invoice an unmatched payment could be for.</summary>
+public sealed record IntegrationPaymentCandidate
+{
+    public string InvoiceId { get; init; } = string.Empty;
+    public string? NfseNumber { get; init; }
+    public int AmountCents { get; init; }
+    public string IssuedAt { get; init; } = string.Empty;
+    public string? PaidAt { get; init; }
+}
+
+/// <summary>A payment that marked no invoice as paid (<c>PaymentMatch</c> <c>ambiguous</c> or <c>unmatched</c>), with the invoices it could be for.</summary>
+public sealed record IntegrationUnmatchedPayment
+{
+    public string Id { get; init; } = string.Empty;
+    public string OperationKey { get; init; } = string.Empty;
+    public string CommercialState { get; init; } = string.Empty;
+    public string FiscalStatus { get; init; } = string.Empty;
+    public string? BlockReason { get; init; }
+    public int AmountCents { get; init; }
+    public string Currency { get; init; } = string.Empty;
+    public IntegrationOperationCustomer? Customer { get; init; }
+    public string? InvoiceId { get; init; }
+    public string? PaidAt { get; init; }
+    public string CreatedAt { get; init; } = string.Empty;
+    public string UpdatedAt { get; init; } = string.Empty;
+    public string? PaymentMatch { get; init; }
+    public string? PaidInvoiceId { get; init; }
+
+    /// <summary>Invoices it could be for; empty when none was found.</summary>
+    public IReadOnlyList<IntegrationPaymentCandidate> Candidates { get; init; } = Array.Empty<IntegrationPaymentCandidate>();
+}
+
+/// <summary>Error codes of a payment that marks an invoice as paid.</summary>
+public static class IntegrationPaymentErrorCodes
+{
+    /// <summary>409: issuing on payment in live is coming soon.</summary>
+    public const string IssueOnPaymentLocked = "ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED";
+
+    /// <summary>409: the payment is not waiting for a pick.</summary>
+    public const string PaymentNotPending = "ERROR_PAYMENT_NOT_PENDING";
+
+    /// <summary>409: the invoice is not an authorized NFS-e of the company of the connection.</summary>
+    public const string PaymentInvoiceInvalid = "ERROR_PAYMENT_INVOICE_INVALID";
+
+    /// <summary>409: the invoice is already paid.</summary>
+    public const string PaymentInvoiceAlreadyPaid = "ERROR_PAYMENT_INVOICE_ALREADY_PAID";
+
+    /// <summary>409: a payment cannot be resolved, retried as a sale or have its customer completed.</summary>
+    public const string OperationIsPayment = "ERROR_OPERATION_IS_PAYMENT";
 }
 
 /// <summary>Body of <c>PATCH /v1/integrations/operations/{id}/customer</c>.</summary>

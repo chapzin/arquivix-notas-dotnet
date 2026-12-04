@@ -38,6 +38,14 @@ public sealed class IntegrationConnectionsResource
     public Task<Result<IntegrationConnection>> GetAsync(string id, CancellationToken ct = default)
         => _http.RequestAsync<IntegrationConnection>(HttpMethod.Get, Path(id), ct: ct);
 
+    /// <summary>
+    /// Chooses what a paid sale does (<c>PATCH /v1/integrations/connections/{id}</c>): <c>false</c> marks as paid the
+    /// invoice already issued (never issues), <c>true</c> issues an invoice per paid sale. Turning it on in live answers
+    /// 409 <c>ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED</c> (coming soon).
+    /// </summary>
+    public Task<Result<IntegrationConnection>> UpdateAsync(string id, bool issueOnPayment, CancellationToken ct = default)
+        => _http.RequestAsync<IntegrationConnection>(HttpMethod.Patch, Path(id), body: new { issueOnPayment }, ct: ct);
+
     /// <summary>Checks the credentials with the provider (<c>POST .../validate</c>).</summary>
     public Task<Result<IntegrationConnection>> ValidateAsync(string id, CancellationToken ct = default)
         => _http.RequestAsync<IntegrationConnection>(HttpMethod.Post, Path(id) + "/validate", ct: ct);
@@ -117,7 +125,18 @@ public sealed class IntegrationOperationsResource
             body: parameters,
             ct: ct);
 
-    /// <summary>Retries an operation that needs attention (<c>POST /v1/integrations/operations/{id}/retry</c>).</summary>
+    /// <summary>
+    /// Says which invoice an <c>ambiguous</c> or <c>unmatched</c> payment is for and marks it as paid
+    /// (<c>POST /v1/integrations/operations/{id}/match</c>).
+    /// </summary>
+    public Task<Result<IntegrationOperation>> MatchPaymentAsync(string id, string invoiceId, CancellationToken ct = default)
+        => _http.RequestAsync<IntegrationOperation>(
+            HttpMethod.Post,
+            $"/integrations/operations/{Uri.EscapeDataString(id)}/match",
+            body: new { invoiceId },
+            ct: ct);
+
+    /// <summary>Retries an operation that needs attention; a payment looks for its invoice again (<c>POST /v1/integrations/operations/{id}/retry</c>).</summary>
     public Task<Result<IntegrationOperationRetry>> RetryAsync(string id, CancellationToken ct = default)
         => _http.RequestAsync<IntegrationOperationRetry>(
             HttpMethod.Post,
@@ -138,4 +157,26 @@ public sealed class IntegrationOperationsResource
     /// <summary>Resolves an operation with optional <c>customer</c>, <c>sendEmail</c> and <c>service</c>.</summary>
     public Task<Result<JsonElement>> ResolveAsync(string id, object? body = null, CancellationToken ct = default)
         => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/integrations/operations/{Uri.EscapeDataString(id)}/resolve", body: body ?? new JsonObject(), ct: ct);
+}
+
+/// <summary>Payments from connected platforms that marked no invoice as paid.</summary>
+public sealed class IntegrationPaymentsResource
+{
+    private readonly HttpTransport _http;
+
+    internal IntegrationPaymentsResource(HttpTransport http) => _http = http;
+
+    /// <summary>
+    /// Payments whose <c>PaymentMatch</c> is <c>ambiguous</c> (see <c>Candidates</c>) or <c>unmatched</c>, newest first
+    /// (<c>GET /v1/integrations/payments/unmatched</c>); <paramref name="limit"/> is 1 to 100 (50 by default).
+    /// </summary>
+    public Task<Result<IReadOnlyList<IntegrationUnmatchedPayment>>> ListUnmatchedAsync(
+        string? environment = null,
+        int? limit = null,
+        CancellationToken ct = default)
+        => _http.RequestAsync<IReadOnlyList<IntegrationUnmatchedPayment>>(
+            HttpMethod.Get,
+            "/integrations/payments/unmatched",
+            query: HttpTransport.Query(("environment", environment), ("limit", limit)),
+            ct: ct);
 }

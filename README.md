@@ -8,7 +8,7 @@
 - **Webhook signature check** in constant time.
 - **No package dependencies**: `HttpClient` and `System.Text.Json` come with .NET. Library only, no CLI.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.7.0, 147 operations) is at <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. The OpenAPI contract this SDK follows (0.8.0, 150 operations) is at <https://notas.arquivix.com/openapi.json>.
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
@@ -259,6 +259,23 @@ var reminder = (await client.Companies.GetPaymentReminderAsync(companyId)).Data!
 
 Invalid values answer `422` with `PaymentReminderErrorCodes.DaysInvalid` or `PaymentReminderErrorCodes.ReplyToInvalid`.
 
+### Payment marks the invoice as paid
+
+A payment platform connection chooses what a paid sale does with `issueOnPayment`: `false` (the default for a new connection) marks as paid the authorized NFS-e already issued, found by the reference the platform sends or by the customer CPF/CNPJ and amount, and never issues; `true` issues an invoice per paid sale. Issuing on payment works in Test only for now; in Production it is coming soon (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). A refund or dispute undoes the mark. `credentialHints` shows the last 4 characters of each secret you gave; a secret is never returned whole. Payments that marked no invoice (`paymentMatch` `ambiguous`, with `candidates`, or `unmatched`) wait for you to say which invoice they are for:
+
+```csharp
+var conn = (await client.IntegrationConnections.UpdateAsync(connectionId, issueOnPayment: false)).Data!;
+// conn.CredentialHints: { ["access_token"] = "WXYZ" }; a secret never comes back whole
+
+var unmatched = (await client.IntegrationPayments.ListUnmatchedAsync("test", 20)).Data!;
+foreach (var payment in unmatched)
+{
+    // payment.PaymentMatch: "ambiguous" or "unmatched"
+    if (payment.Candidates.Count > 0)
+        await client.IntegrationOperations.MatchPaymentAsync(payment.Id, payment.Candidates[0].InvoiceId);
+}
+```
+
 ### Push devices and notification preferences
 
 For the mobile app: they need a person's session. An API key gets `403 ERROR_USER_REQUIRED` (`PushErrorCodes.UserRequired`).
@@ -388,8 +405,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Schedules` | `ListAsync`, `IterateAsync`, `GetAsync`, `UpdateAsync`, `PauseAsync`, `ResumeAsync`, `CancelAsync`, `ListRunsAsync` |
 | `client.Imports` | `StartAsync`, `ListAsync`, `GetAsync`, `EmitAsync`, `ListRowsAsync`, `IterateRowsAsync`, `UpdateRowAsync`, `DiscardAsync`, `DownloadTemplateAsync`, `DownloadErrorsAsync` |
 | `client.Integrations` | `ListProvidersAsync` |
-| `client.IntegrationConnections` | `ListAsync`, `CreateAsync`, `GetAsync`, `ValidateAsync`, `UpdateCredentialsAsync`, `ActivateAsync`, `PauseAsync`, `DisconnectAsync`, `ListRulesAsync`, `ReplaceRulesAsync`, `ListEventsAsync`, `ListOperationsAsync` |
-| `client.IntegrationOperations` | `CompleteCustomerAsync`, `RetryAsync`, `ListPendingAsync`, `GetAsync`, `IgnoreAsync`, `ResolveAsync` |
+| `client.IntegrationConnections` | `ListAsync`, `CreateAsync`, `GetAsync`, `UpdateAsync`, `ValidateAsync`, `UpdateCredentialsAsync`, `ActivateAsync`, `PauseAsync`, `DisconnectAsync`, `ListRulesAsync`, `ReplaceRulesAsync`, `ListEventsAsync`, `ListOperationsAsync` |
+| `client.IntegrationOperations` | `CompleteCustomerAsync`, `RetryAsync`, `ListPendingAsync`, `GetAsync`, `IgnoreAsync`, `ResolveAsync`, `MatchPaymentAsync` |
+| `client.IntegrationPayments` | `ListUnmatchedAsync` |
 | `client.Webhooks` | `ListAsync`, `CreateAsync`, `RemoveAsync`, `TestAsync`, `Deliveries.ListAsync/IterateAsync/StatsAsync/RetryAsync` |
 | `client.Credits` | `BalanceAsync`, `PlansAsync`, `HistoryAsync`, `IterateHistoryAsync`, `PreviewPurchaseAsync` |
 | `client.Billing` | `PlanAsync`, `UsageAsync` |
@@ -401,7 +419,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Plans` | `ListAsync`, `GetAsync` (public prices, no key needed), `QuoteAsync` (not in the contract) |
 | `client.Health` | `LiveAsync`, `ReadyAsync` |
 
-All 147 operations of the contract 0.7.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
+All 150 operations of the contract 0.8.0 are covered (`tests/.../OpenApiCoverageTests.cs` checks it against `spec/openapi.json`). Plans are `free`, `solo`, `equipe`, `empresa`, `escala`; there is no overage billing, the balance is the plan notes left plus loose notes bought separately (`Credits.PreviewPurchaseAsync` prices them). A test key cannot reach live webhooks, and webhook URLs on private networks are refused.
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK.
 

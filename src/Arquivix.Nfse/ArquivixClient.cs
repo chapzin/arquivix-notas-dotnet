@@ -22,7 +22,7 @@ namespace Arquivix.Nfse;
 public sealed class ArquivixClient : IDisposable
 {
     /// <summary>The SDK version, the same as the package version.</summary>
-    public const string Version = "0.7.0";
+    public const string Version = "0.8.0";
 
     private readonly HttpTransport _transport;
 
@@ -109,6 +109,9 @@ public sealed class ArquivixClient : IDisposable
     /// <summary>Operations received from providers: complete the customer, retry.</summary>
     public IntegrationOperationsResource IntegrationOperations { get; }
 
+    /// <summary>Payments that marked no invoice as paid.</summary>
+    public IntegrationPaymentsResource IntegrationPayments { get; }
+
     /// <summary>
     /// Creates a client. Reads <c>ARQUIVIX_API_KEY</c>/<c>ARQUIVIX_BASE_URL</c> as fallbacks for
     /// unset options; throws <see cref="ArgumentException"/> when misconfigured (missing key,
@@ -161,6 +164,7 @@ public sealed class ArquivixClient : IDisposable
         Integrations = new IntegrationsResource(_transport);
         IntegrationConnections = new IntegrationConnectionsResource(_transport);
         IntegrationOperations = new IntegrationOperationsResource(_transport);
+        IntegrationPayments = new IntegrationPaymentsResource(_transport);
     }
 
     /// <summary>Releases the underlying <see cref="HttpClient"/> (and its handler).</summary>

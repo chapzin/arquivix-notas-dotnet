@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0 (2026-12-04)
+
+Follows the public API contract of `spec/openapi.json` (150 operations; `info.version` 0.8.0). Every change is additive.
+
+### Added
+
+- `IntegrationConnections.UpdateAsync(id, issueOnPayment)` (`PATCH /integrations/connections/{id}`): `false` (the default for a new connection) marks as paid the authorized NFS-e already issued and never issues; `true` issues an invoice per paid sale. Turning it on in live answers `409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED` (Test only for now, Production coming soon). `IntegrationConnectionCreateParams.IssueOnPayment` too.
+- `IntegrationConnection.IssueOnPayment` and `.CredentialHints` (last 4 characters of each secret you gave, null when shorter than 12; a secret is never returned whole).
+- `IntegrationOperation.PaymentMatch` (`matched`, `already_paid`, `ambiguous`, `unmatched`, `undone` or null; an open string) and `.PaidInvoiceId`.
+- `client.IntegrationPayments.ListUnmatchedAsync(environment, limit)` (`GET /integrations/payments/unmatched`): payments that marked no invoice, typed `IntegrationUnmatchedPayment` with `Candidates` (`IntegrationPaymentCandidate`).
+- `IntegrationOperations.MatchPaymentAsync(id, invoiceId)` (`POST /integrations/operations/{id}/match`). `IntegrationPaymentErrorCodes`: `409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`, `ERROR_PAYMENT_NOT_PENDING`, `ERROR_PAYMENT_INVOICE_INVALID`, `ERROR_PAYMENT_INVOICE_ALREADY_PAID`, `ERROR_OPERATION_IS_PAYMENT` (`Resolve` and `CompleteCustomer` of a payment).
+
+### Changed
+
+- `spec/openapi.json` follows the API contract 0.8.0.
+
 ## 0.7.0 (2026-12-04)
 
 Follows the public API contract of `spec/openapi.json` (147 operations; `info.version` 0.7.0). Every change is additive.

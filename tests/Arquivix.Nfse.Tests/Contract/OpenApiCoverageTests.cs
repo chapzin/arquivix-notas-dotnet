@@ -66,6 +66,9 @@ public class OpenApiCoverageTests
         ["integrationConnections_validate"] = ("IntegrationConnections.ValidateAsync", "POST /integrations/connections/{id}/validate"),
         ["integrationOperations_completeCustomer"] = ("IntegrationOperations.CompleteCustomerAsync", "PATCH /integrations/operations/{id}/customer"),
         ["integrationOperations_retry"] = ("IntegrationOperations.RetryAsync", "POST /integrations/operations/{id}/retry"),
+        ["integrationOperations_matchPayment"] = ("IntegrationOperations.MatchPaymentAsync", "POST /integrations/operations/{id}/match"),
+        ["integrationConnections_update"] = ("IntegrationConnections.UpdateAsync", "PATCH /integrations/connections/{id}"),
+        ["integrationPayments_listUnmatched"] = ("IntegrationPayments.ListUnmatchedAsync", "GET /integrations/payments/unmatched"),
         ["integrations_listProviders"] = ("Integrations.ListProvidersAsync", "GET /integrations/providers"),
         ["invoicePackage_download"] = ("InvoicePackage.DownloadAsync", "GET /companies/{companyId}/invoice-package"),
         ["invoicePackage_summary"] = ("InvoicePackage.SummaryAsync", "GET /companies/{companyId}/invoice-package/summary"),
@@ -189,7 +192,7 @@ public class OpenApiCoverageTests
     public void The_vendored_contract_is_0_6_0()
     {
         LoadSpec(out var version);
-        Assert.Equal("0.7.0", version);
+        Assert.Equal("0.8.0", version);
     }
 
     [Fact]
@@ -199,7 +202,7 @@ public class OpenApiCoverageTests
 
         Assert.Empty(spec.Keys.Except(Implemented.Keys).OrderBy(x => x));
         Assert.Empty(Implemented.Keys.Except(spec.Keys).OrderBy(x => x));
-        Assert.Equal(147, spec.Count);
+        Assert.Equal(150, spec.Count);
     }
 
     [Fact]
