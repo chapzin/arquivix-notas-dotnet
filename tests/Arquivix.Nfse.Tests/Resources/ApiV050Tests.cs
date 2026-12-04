@@ -90,4 +90,27 @@ public class ApiV050Tests
         Assert.Null(summary.ExcessoEfeito);
         Assert.Null(summary.AvisoAnoAnterior);
     }
+
+    [Fact]
+    public async Task Revenue_summary_of_a_MEI_carries_the_next_DAS()
+    {
+        var handler = TestHandler.Sequence(RevenueSummaryJson("MEI", "atencao",
+            "\"excesso\":null,\"proximo_das\":{\"vencimento\":\"2026-12-21\",\"competencia\":\"2026-11\",\"adiado_por\":\"domingo\"}"));
+        using var client = TestClient.Create(handler);
+
+        var summary = (await client.Companies.RevenueSummaryAsync("c1")).Data!;
+
+        Assert.Equal(new RevenueNextDas { Vencimento = "2026-12-21", Competencia = "2026-11", AdiadoPor = "domingo" }, summary.ProximoDas);
+    }
+
+    [Fact]
+    public async Task Revenue_summary_outside_the_MEI_has_no_next_DAS()
+    {
+        var handler = TestHandler.Sequence(RevenueSummaryJson("Lucro Presumido", "ok", "\"excesso\":null,\"proximo_das\":null"));
+        using var client = TestClient.Create(handler);
+
+        var summary = (await client.Companies.RevenueSummaryAsync("c1")).Data!;
+
+        Assert.Null(summary.ProximoDas);
+    }
 }

@@ -46,8 +46,24 @@ public sealed record RevenueSummary
     /// </summary>
     [JsonPropertyName("limite_base")] public string? LimiteBase { get; init; }
 
+    /// <summary>MEI only: the next DAS-MEI; <c>null</c> for any other regime.</summary>
+    [JsonPropertyName("proximo_das")] public RevenueNextDas? ProximoDas { get; init; }
+
     [JsonPropertyName("top_clientes")] public IReadOnlyList<RevenueTopCustomer> TopClientes { get; init; } = Array.Empty<RevenueTopCustomer>();
     [JsonPropertyName("top_servicos")] public IReadOnlyList<RevenueTopService> TopServicos { get; init; } = Array.Empty<RevenueTopService>();
+}
+
+/// <summary>The next DAS-MEI, seen from today (Brasília time).</summary>
+public sealed record RevenueNextDas
+{
+    /// <summary>Due date, YYYY-MM-DD: day 20, or the next business day when the 20th falls on a Saturday, Sunday or national holiday.</summary>
+    [JsonPropertyName("vencimento")] public string Vencimento { get; init; } = "";
+
+    /// <summary>The month this DAS pays, YYYY-MM.</summary>
+    [JsonPropertyName("competencia")] public string Competencia { get; init; } = "";
+
+    /// <summary>Why the due date left the 20th: <c>sábado</c>, <c>domingo</c> or <c>feriado nacional</c>; <c>null</c> when it did not.</summary>
+    [JsonPropertyName("adiado_por")] public string? AdiadoPor { get; init; }
 }
 
 /// <summary>A customer among the largest of the year.</summary>

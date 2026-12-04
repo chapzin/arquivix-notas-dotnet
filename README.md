@@ -197,6 +197,7 @@ var resumo = await client.Companies.RevenueSummaryAsync(companyId, year: 2026);
 if (resumo.IsSuccess)
     Console.WriteLine($"{resumo.Value.PercentualUsado}% ({resumo.Value.Faixa})");
 // resumo.Value.Excesso ("ate_20", "acima_20" or null), ExcessoEfeito, AvisoAnoAnterior (MEI above the limit; all three null outside the MEI)
+// resumo.Value.ProximoDas (RevenueNextDas: Vencimento "2026-12-21", Competencia "2026-11", AdiadoPor "domingo"; null outside the MEI)
 // FaturadoAno, LimiteVigente, ProjecaoAno, PorMes (12 months), TopClientes, TopServicos
 ```
 
