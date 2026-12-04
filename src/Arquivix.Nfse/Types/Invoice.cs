@@ -293,6 +293,9 @@ public sealed record InvoiceListParams
     /// <summary><c>dashboard</c>, <c>api</c>, <c>integration</c>, <c>schedule</c> or <c>import</c>.</summary>
     public string? Origin { get; init; }
 
+    /// <summary><c>receivable</c>, <c>viewed</c> or <c>paid</c> (NFS-e only).</summary>
+    public string? Payment { get; init; }
+
     public int? Limit { get; init; }
     public string? Cursor { get; init; }
 }
@@ -405,6 +408,12 @@ public sealed record Invoice
     /// <summary>When the note was marked paid by hand (ISO), or null. There is no automatic reconciliation.</summary>
     public string? PaidAt { get; init; }
 
+    /// <summary>When the customer should pay (<c>YYYY-MM-DD</c>, set with <c>Invoices.SetPaymentTermsAsync</c>), or null.</summary>
+    public string? PaymentDueDate { get; init; }
+
+    /// <summary>The reminder of this note: true or false overrides the company setting, null follows it.</summary>
+    public bool? PaymentReminder { get; init; }
+
     /// <summary>The last error in plain Portuguese, or null.</summary>
     public ExplainedError? ExplainedError { get; init; }
 
@@ -507,6 +516,9 @@ public sealed record InvoiceOverviewCounts
     public int Rejected { get; init; }
     public int Viewed { get; init; }
     public int Paid { get; init; }
+
+    /// <summary>Authorized NFS-e not marked paid yet (list them with <c>Payment = "receivable"</c>).</summary>
+    public int Receivable { get; init; }
 }
 
 /// <summary>One day of the overview chart.</summary>

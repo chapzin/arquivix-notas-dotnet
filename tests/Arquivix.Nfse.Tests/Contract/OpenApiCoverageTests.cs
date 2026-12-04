@@ -124,6 +124,7 @@ public class OpenApiCoverageTests
         ["externalInvoices_get"] = ("ExternalInvoices.GetAsync", "GET /external-invoices/{id}"),
         ["invoices_getPix"] = ("Invoices.PixAsync", "GET /invoices/{id}/pix"),
         ["invoices_markPaid"] = ("Invoices.MarkPaidAsync", "POST /invoices/{id}/paid"),
+        ["invoices_setPaymentTerms"] = ("Invoices.SetPaymentTermsAsync", "PUT /invoices/{id}/payment-terms"),
         ["invoices_unmarkPaid"] = ("Invoices.UnmarkPaidAsync", "DELETE /invoices/{id}/paid"),
         ["serviceCodes_suggest"] = ("ServiceCodes.SuggestAsync", "GET /service-codes/suggest"),
         ["companies_revenueSummary"] = ("Companies.RevenueSummaryAsync", "GET /companies/{id}/revenue-summary"),
@@ -188,7 +189,7 @@ public class OpenApiCoverageTests
     public void The_vendored_contract_is_0_6_0()
     {
         LoadSpec(out var version);
-        Assert.Equal("0.6.0", version);
+        Assert.Equal("0.7.0", version);
     }
 
     [Fact]
@@ -198,7 +199,7 @@ public class OpenApiCoverageTests
 
         Assert.Empty(spec.Keys.Except(Implemented.Keys).OrderBy(x => x));
         Assert.Empty(Implemented.Keys.Except(spec.Keys).OrderBy(x => x));
-        Assert.Equal(146, spec.Count);
+        Assert.Equal(147, spec.Count);
     }
 
     [Fact]

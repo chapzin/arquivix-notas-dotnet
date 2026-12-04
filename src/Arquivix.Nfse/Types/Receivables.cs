@@ -33,15 +33,25 @@ public sealed record PixKey
 public sealed record SetPixKeyParams(string Type, string Key, bool? DeclaredByOwner = null);
 
 /// <summary>
-/// Static Pix BR Code of the net amount of a note; <see cref="CopiaECola"/> and <see cref="Amount"/> are null when the
-/// company has no key, the note is not authorized or it is already marked paid.
+/// Static Pix BR Code of what the customer pays according to the authorized NFS-e; <see cref="CopiaECola"/> and
+/// <see cref="Amount"/> are null when the company has no key, the note is not authorized, it is already marked paid,
+/// or the amount is in doubt (then <see cref="Unavailable"/> says why).
 /// </summary>
 public sealed record InvoicePix
 {
     public string InvoiceId { get; init; } = string.Empty;
     public string? CopiaECola { get; init; }
     public decimal? Amount { get; init; }
+    public InvoicePixUnavailable? Unavailable { get; init; }
 }
+
+/// <summary>
+/// Why a note goes without a Pix. <see cref="Code"/> is <c>WITHHOLDING_NOT_ALLOWED_FOR_REGIME</c>,
+/// <c>UNKNOWN_REGIME_WITH_WITHHOLDING</c>, <c>ISS_WITHHELD_WITHOUT_AMOUNT</c>, <c>ISS_WITHHELD_BY_INTERMEDIARY</c>,
+/// <c>CALCULATION_INCONSISTENT</c>, <c>NET_DIFFERS_FROM_NFSE</c> or <c>AMOUNT_NOT_POSITIVE</c>; <see cref="Message"/>
+/// is in Portuguese, for the issuer.
+/// </summary>
+public sealed record InvoicePixUnavailable(string Code, string Message);
 
 /// <summary>E-mail preferences of the account: <see cref="DasMeiReminder"/> is the monthly DAS-MEI reminder.</summary>
 public sealed record EmailPreferences(bool DasMeiReminder);

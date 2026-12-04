@@ -168,6 +168,15 @@ public sealed record ServiceTaxProfile
     public string ReviewStatus { get; init; } = string.Empty;
 
     public string CreatedAt { get; init; } = string.Empty;
+
+    /// <summary>Simples Nacional Anexo IV only: <c>NONE</c>, <c>LABOR_ASSIGNMENT</c> or <c>CONTRACT_WORK</c> (11% INSS withheld by a CNPJ customer).</summary>
+    public string InssWithholding { get; init; } = string.Empty;
+
+    /// <summary>Inciso of IN RFB 2.110/2022, art. 111 (<c>ART111_I</c>..<c>VI</c>) or 112 (<c>ART112_I</c>..<c>XXIV</c>), or null.</summary>
+    public string? InssWithholdingService { get; init; }
+
+    /// <summary>Waiver of IN RFB 2.110/2022, art. 115: <c>NONE</c>, <c>ART115_II</c> or <c>ART115_III</c>.</summary>
+    public string InssWithholdingWaiver { get; init; } = string.Empty;
 }
 
 /// <summary>Body of <c>POST /v1/companies/{id}/service-tax-profiles</c>.</summary>
@@ -195,6 +204,15 @@ public sealed record ServiceTaxProfileCreateParams
     public WithholdingRates? WithholdingRates { get; init; }
     public string? ClassificationSource { get; init; }
     public string? CatalogVersion { get; init; }
+
+    /// <summary><c>NONE</c> (default), <c>LABOR_ASSIGNMENT</c> or <c>CONTRACT_WORK</c>.</summary>
+    public string? InssWithholding { get; init; }
+
+    /// <summary><c>ART111_I</c>..<c>VI</c> or <c>ART112_I</c>..<c>XXIV</c> (contract work accepts only art. 111).</summary>
+    public string? InssWithholdingService { get; init; }
+
+    /// <summary><c>NONE</c> (default), <c>ART115_II</c> or <c>ART115_III</c>.</summary>
+    public string? InssWithholdingWaiver { get; init; }
 }
 
 /// <summary>
@@ -222,6 +240,9 @@ public sealed record ServiceTaxProfileUpdateParams
     public WithholdingRates? WithholdingRates { get; init; }
     public string? ClassificationSource { get; init; }
     public Optional<string> CatalogVersion { get; init; }
+    public string? InssWithholding { get; init; }
+    public Optional<string> InssWithholdingService { get; init; }
+    public string? InssWithholdingWaiver { get; init; }
 
     internal System.Text.Json.Nodes.JsonObject ToJson()
     {
@@ -262,6 +283,9 @@ public sealed record ServiceTaxProfileUpdateParams
         Plain("withholdingRates", WithholdingRates);
         Plain("classificationSource", ClassificationSource);
         Tri("catalogVersion", CatalogVersion);
+        Plain("inssWithholding", InssWithholding);
+        Tri("inssWithholdingService", InssWithholdingService);
+        Plain("inssWithholdingWaiver", InssWithholdingWaiver);
         return body;
     }
 }

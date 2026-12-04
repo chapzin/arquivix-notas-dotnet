@@ -124,6 +124,7 @@ public sealed class InvoicesResource
                 ("customerTaxId", parameters.CustomerTaxId),
                 ("type", parameters.Type),
                 ("origin", parameters.Origin),
+                ("payment", parameters.Payment),
                 ("limit", parameters.Limit),
                 ("cursor", parameters.Cursor)),
             HttpTransport.MapPlain<Invoice>(),
@@ -145,6 +146,7 @@ public sealed class InvoicesResource
                 ("customerTaxId", parameters.CustomerTaxId),
                 ("type", parameters.Type),
                 ("origin", parameters.Origin),
+                ("payment", parameters.Payment),
                 ("limit", parameters.Limit),
                 ("cursor", parameters.Cursor)),
             HttpTransport.MapPlain<Invoice>(),
@@ -284,9 +286,17 @@ public sealed class InvoicesResource
     public Task<Result<JsonElement>> CorrectAsync(string id, string correction, CancellationToken ct = default)
         => _http.RequestAsync<JsonElement>(HttpMethod.Post, $"/invoices/{Uri.EscapeDataString(id)}/corrections", body: new JsonObject { ["correction"] = correction }, ct: ct);
 
-    /// <summary>Static Pix of the net amount of an authorized note (key of the company, no reconciliation).</summary>
+    /// <summary>Static Pix of an authorized note (key of the company, no reconciliation); <c>Unavailable</c> says why a note goes without one.</summary>
     public Task<Result<InvoicePix>> PixAsync(string id, CancellationToken ct = default)
         => _http.RequestAsync<InvoicePix>(HttpMethod.Get, $"/invoices/{Uri.EscapeDataString(id)}/pix", ct: ct);
+
+    /// <summary>
+    /// Sets the due date (<c>YYYY-MM-DD</c>, or null to remove it) and the payment reminder (true, false, or null to
+    /// follow the company setting) of one NFS-e (<c>PUT /v1/invoices/{id}/payment-terms</c>). Both keys are always
+    /// sent. Errors: 409 <c>ERROR_INVOICE_NOT_PAYABLE</c>, 422 <c>ERROR_PAYMENT_DUE_DATE_INVALID</c>.
+    /// </summary>
+    public Task<Result<Invoice>> SetPaymentTermsAsync(string id, string? dueDate, bool? reminder, CancellationToken ct = default)
+        => _http.RequestAsync<Invoice>(HttpMethod.Put, $"/invoices/{Uri.EscapeDataString(id)}/payment-terms", body: new JsonObject { ["dueDate"] = dueDate, ["reminder"] = reminder }, ct: ct);
 
     /// <summary>Marks the note paid by hand (<c>PaidAt</c>); nothing is reconciled automatically.</summary>
     public Task<Result<Invoice>> MarkPaidAsync(string id, CancellationToken ct = default)

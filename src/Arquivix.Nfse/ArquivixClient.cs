@@ -22,7 +22,7 @@ namespace Arquivix.Nfse;
 public sealed class ArquivixClient : IDisposable
 {
     /// <summary>The SDK version, the same as the package version.</summary>
-    public const string Version = "0.6.0";
+    public const string Version = "0.7.0";
 
     private readonly HttpTransport _transport;
 

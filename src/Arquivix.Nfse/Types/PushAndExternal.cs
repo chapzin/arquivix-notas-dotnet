@@ -56,6 +56,16 @@ public static class PaymentReminderErrorCodes
     public const string ReplyToInvalid = "ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID";
 }
 
+/// <summary>Error codes of <c>Invoices.SetPaymentTermsAsync</c>.</summary>
+public static class PaymentTermsErrorCodes
+{
+    /// <summary>409: the note is not an authorized NFS-e, or it is already paid.</summary>
+    public const string InvoiceNotPayable = "ERROR_INVOICE_NOT_PAYABLE";
+
+    /// <summary>422: the due date is before the issue or more than 366 days after it.</summary>
+    public const string DueDateInvalid = "ERROR_PAYMENT_DUE_DATE_INVALID";
+}
+
 /// <summary>Error codes of the push devices and notification preferences.</summary>
 public static class PushErrorCodes
 {

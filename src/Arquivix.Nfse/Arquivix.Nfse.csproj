@@ -15,7 +15,7 @@
 
   <PropertyGroup>
     <PackageId>Arquivix.Nfse</PackageId>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
     <Authors>Arquivix</Authors>
     <Company>Arquivix</Company>
     <Product>Arquivix NFS-e SDK</Product>
@@ -26,7 +26,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>arquivix;nfse;nfs-e;brazil;invoice;fiscal;e-invoice</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>0.6.0: payment reminder of a company, push devices and notification preferences (person session only), NFS-e imported read only from the national portal (ExternalInvoices), overview source and revenue summary origem; contract 0.6.0 (146 operations).</PackageReleaseNotes>
+    <PackageReleaseNotes>0.7.0: due date and reminder per NFS-e (Invoices.SetPaymentTermsAsync), payment filter of the invoice list and overview receivable count, InvoicePix.Unavailable, INSS withholding of the service tax profiles; contract 0.7.0 (147 operations).</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
