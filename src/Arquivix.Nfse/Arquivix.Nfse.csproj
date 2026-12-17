@@ -15,7 +15,7 @@
 
   <PropertyGroup>
     <PackageId>Arquivix.Nfse</PackageId>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <Authors>Arquivix</Authors>
     <Company>Arquivix</Company>
     <Product>Arquivix NFS-e SDK</Product>
@@ -26,7 +26,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>arquivix;nfse;nfs-e;brazil;invoice;fiscal;e-invoice</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>0.8.0: a payment marks the invoice as paid (IntegrationConnections.UpdateAsync issueOnPayment, credentialHints), payments without an invoice (IntegrationPayments.ListUnmatchedAsync) and the pick of the invoice (IntegrationOperations.MatchPaymentAsync); contract 0.8.0 (150 operations).</PackageReleaseNotes>
+    <PackageReleaseNotes>0.9.0: ArquivixWebhooks.VerifySignatureV1 checks X-Arquivix-Timestamp + X-Arquivix-Signature-V1 (HMAC of timestamp.body, 5-minute tolerance, constant time); VerifySignature (X-Arquivix-Signature, sent until 2027-06-30) is obsolete. Contract 0.8.0 (150 operations).</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

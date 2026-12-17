@@ -135,6 +135,23 @@ var receita = (await client.Companies.RevenueSummaryAsync(empresaId, 2026, orige
 // receita.FaturadoPorOrigem.Arquivix / .Externa; o limite sempre soma todas as origens
 ```
 
+## Verificar a assinatura do webhook
+
+Cada entrega traz `X-Arquivix-Timestamp` (segundos Unix daquela tentativa) e `X-Arquivix-Signature-V1: v1=<hex>`, o HMAC-SHA256 de `<timestamp>.<corpo bruto>` com o secret do webhook. `ArquivixWebhooks.VerifySignatureV1` confere o HMAC em tempo constante e recusa um timestamp a mais de 5 minutos do seu relógio (`tolerance:`, padrão 300 segundos): assim uma requisição capturada não pode ser repetida.
+
+```csharp
+// ASP.NET Core: leia os bytes crus do corpo, nunca um JSON serializado de novo
+var valida = ArquivixWebhooks.VerifySignatureV1(
+    corpoBruto,
+    request.Headers["X-Arquivix-Timestamp"],
+    request.Headers["X-Arquivix-Signature-V1"],
+    segredoDoWebhook);
+if (!valida) return Results.BadRequest();
+// Descarte repetidos pelo id do evento: o mesmo evento pode chegar mais de uma vez.
+```
+
+`ArquivixWebhooks.VerifySignature` (cabeçalho `X-Arquivix-Signature: sha256=<hex>`, HMAC só do corpo) está obsoleto: não tem timestamp, e a API só manda esse cabeçalho até 30/06/2027. Passe para o `ArquivixWebhooks.VerifySignatureV1`.
+
 ## Usar com assistentes de IA (MCP)
 
 A mesma API está disponível para assistentes de IA pelo servidor MCP do Arquivix Notas, `https://api-notas.arquivix.com/mcp`. Dê sempre o nome `arquivix` ao servidor. Escolha como o seu assistente conecta:

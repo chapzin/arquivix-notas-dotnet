@@ -350,14 +350,20 @@ await client.Companies.UpdateAsync("cmp_...", new CompanyUpdateParams
 
 ### Verify webhook signatures
 
-Verify against the raw request body, never a re-serialized one:
+Every delivery carries `X-Arquivix-Timestamp` (Unix seconds of that attempt) and `X-Arquivix-Signature-V1: v1=<hex>`, the HMAC-SHA256 of `<timestamp>.<raw body>` with the webhook secret. `ArquivixWebhooks.VerifySignatureV1` checks the HMAC in constant time and rejects a timestamp more than 5 minutes away from your clock (`tolerance:`, default 300 seconds), so a captured request cannot be replayed.
 
 ```csharp
-// ASP.NET Core: read the raw bytes of the request body
-var valid = ArquivixWebhooks.VerifySignature(rawBody, request.Headers["X-Arquivix-Signature"], webhookSecret);
+// ASP.NET Core: read the raw bytes of the request body, never a re-serialized one
+var valid = ArquivixWebhooks.VerifySignatureV1(
+    rawBody,
+    request.Headers["X-Arquivix-Timestamp"],
+    request.Headers["X-Arquivix-Signature-V1"],
+    webhookSecret);
 if (!valid) return Results.BadRequest();
 // Deduplicate by the event id: the same event can be delivered more than once.
 ```
+
+`ArquivixWebhooks.VerifySignature` (header `X-Arquivix-Signature: sha256=<hex>`, HMAC of the body only) is deprecated: it has no timestamp, and the API sends that header only until 2027-06-30. Move to `ArquivixWebhooks.VerifySignatureV1`.
 
 `WebhookEvents.All` lists the 12 events you can subscribe to. The `webhook.test` event is only sent by `Webhooks.TestAsync`.
 
